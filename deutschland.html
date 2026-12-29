@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; connect-src 'none'; style-src 'self' file: 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+<title>Wahlatlas · Deutschland</title>
+<link rel="stylesheet" href="atlas.css?v=d29a1e732c3646e8">
+<link rel="stylesheet" href="deutschland.css?v=1489a4bcaa3b4f4f">
+<script defer src="de-daten.js?v=3f37315d1cccff4d"></script>
+<script defer src="deutschland.js?v=600b32dee93a0d2c"></script>
+<script defer src="atlas.js?v=ebcf6912a2b37e25"></script>
+</head>
+<body>
+<header><div class="wrap line">
+<svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><path fill="#008464" d="M1 7 11 3v26L1 33z"/><path fill="#77cfa6" d="m13 3 10 5v25l-10-4z"/><path fill="#005745" d="m25 8 10-5v25l-10 5z"/></svg>
+<strong>Wahlatlas</strong><nav class="atlas-nav" aria-label="Region"><a href="index.html">Baden-Württemberg</a><a href="deutschland.html" aria-current="page">Deutschland</a></nav>
+<button id="info" class="subtle">ⓘ &nbsp; Daten &amp; Methodik</button>
+</div></header>
+<main class="wrap">
+<div class="line intro">
+<div><h1>Bundestagswahlen</h1><p>16 Bundesländer · 299 Wahlkreise · <span id="coverage"></span></p></div>
+<nav id="layer" class="tabs" aria-label="Kartenebene"><button>Wahlkreise</button><button>Gemeinden</button></nav>
+<nav id="years" class="tabs" aria-label="Wahljahr"></nav></div>
+<div id="error" role="alert" hidden>Die Wahldaten konnten nicht geladen werden. Bitte lade die Seite erneut.</div>
+<section class="filters" aria-label="Auswahl">
+<label>Partei<select id="party"></select></label>
+<label>Bundesland<select id="land"></select></label>
+<label>Wahlkreis<select id="wk"></select></label>
+<label>Gemeinde suchen<input type="search" id="town" list="matches" autocomplete="off" placeholder="Ortsname oder AGS"><datalist id="matches"></datalist></label>
+<button id="reset" title="Auswahl zurücksetzen" aria-label="Auswahl zurücksetzen">↺</button>
+</section>
+<div class="grid">
+<section class="card map">
+<div class="line maphead"><div><h2 id="maptitle">Wahlkreise</h2><p id="subtitle"></p></div>
+<div class="tabs" id="mode"><button data-mode="anteil">Anteil</button><button data-mode="delta">Veränderung</button></div></div>
+<div class="canvas" id="canvas">
+<svg id="map" viewBox="0 0 620 710" aria-label="Interaktive Wahlkreiskarte Deutschland" role="group">
+<defs><pattern id="na" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#e1e6e9"/><path d="M0 6L6 0" stroke="#b6c0c6"/></pattern></defs>
+<g id="regions"></g><g id="dots"></g><g id="labels" aria-hidden="true"></g><g id="places"></g></svg>
+<div class="zoom"><button id="plus" aria-label="Vergrößern">+</button><button id="minus" aria-label="Verkleinern">−</button><button id="fit" aria-label="Ganzes Land anzeigen" title="Landesansicht">⛶</button></div>
+<div id="tip" hidden></div></div>
+<div id="legend"></div>
+</section>
+<aside class="card results">
+<div class="line"><small id="level"></small><button class="subtle" id="back">Landesansicht</button></div>
+<h2 id="place"></h2>
+<div id="vote" class="tabs"><button data-type="zweit">Zweitstimme</button><button data-type="erst">Erststimme</button></div>
+<div class="summary" aria-live="polite"><div class="line"><strong id="active"></strong><span id="base"></span></div>
+<div class="line"><b id="score"></b><span id="change"></span></div><p id="count"></p></div>
+<div class="line section"><h3>Parteiergebnisse</h3><span id="diff"></span></div>
+<div id="bars"></div><button id="more" class="subtle"></button>
+<h3 id="history"></h3><div id="trend"></div>
+<p class="notice" id="note"></p>
+<section id="profile" hidden><h3>Gemeindeprofil</h3><p id="facts"></p><p id="structure"></p><div id="ages"></div></section>
+</aside>
+</div>
+<section class="card comparison">
+<div class="line"><h2 id="tabletitle">Wahlkreisvergleich</h2><button id="all" class="subtle">Alle Bundesländer</button></div>
+<p>Spaltenkopf zum Sortieren wählen, Wahlkreis für Details öffnen. Abstand = Rückstand auf Platz 1 in Prozentpunkten (PP).</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Sortierbare Wahlkreisergebnisse">
+<table><thead><tr><th></th><th colspan="5">Zweitstimmen</th><th colspan="5">Erststimmen</th></tr>
+<tr id="columns"></tr></thead><tbody id="rows"></tbody></table>
+</div></section>
+<footer>Inoffizielle Auswertung · <span id="boundaries"></span> · © Die Bundeswahlleiterin, Statistische Ämter des Bundes und der Länder · GeoBasis-DE / BKG 2024 · <button class="subtle" id="source">Quellen und Datenlücken</button></footer>
+</main>
+<dialog id="method"><form method="dialog"><button aria-label="Schließen">×</button></form>
+<h2>Daten &amp; Methodik</h2>
+<p>Die Karte zeigt den Anteil an den jeweils gültigen Stimmen oder die Differenz zum anderen Wahljahr in Prozentpunkten. Die Skala passt sich der Auswahl an. Grau bedeutet: nicht angetreten, kein eigenständiges Ergebnis oder kein Vergleich möglich. „Übrige“ ist eine Sammelgruppe, keine einzelne Partei.</p>
+<h3>Wahlkreise und Summen</h3>
+<p>Bund, Länder und Wahlkreise: endgültiges Ergebnis der Bundeswahlleiterin,
+<a href="https://www.bundeswahlleiterin.de/bundestagswahlen/2025/ergebnisse/opendata.html">Open Data 2025</a>. Die Vorperiode 2021 ist auf die Wahlkreisgrenzen 2025 umgerechnet. Platz 1 bezeichnet den höchsten Stimmenanteil, nicht die Zuteilung eines Sitzes. Nur die in der Vergleichsdatei getrennt ausgewiesenen Parteien erscheinen einzeln.</p>
+<h3>Gemeinden</h3>
+<p>Die Punkte markieren Gemeindemittelpunkte, keine Grenzen oder Wahllokale. Die Größe richtet sich nach der Bevölkerung. Ergebnisse aus Wahlbezirken nach amtlichem Gemeindeschlüssel (AGS), ohne Rückrechnung von Gebietsänderungen. Bei geteilten Städten gilt das Ergebnis für die gesamte Stadt. Gemeinsame Auszählungen werden nicht auf Gemeinden verteilt. Diese Stimmen sind in den übergeordneten Ergebnissen enthalten.</p>
+<p id="completeness"></p>
+<p>Gemeindeverzeichnis, Altersgruppen und Raumgliederungen: Statistische Ämter des Bundes und der Länder, lokale Datenbestände. Die Altersverteilung beschreibt die Bevölkerung, nicht die Wählenden. Nur vollständige Altersgruppen mit passender Gesamtsumme werden ausgewiesen.</p>
+<h3>Quellen</h3>
+<p>© Die Bundeswahlleiterin, Wiesbaden 2025, Wahlbezirke <a href="https://www.bundeswahlleiterin.de/bundestagswahlen/2021/ergebnisse/opendata.html">2021</a> und 2025. Wahlkreiszuordnung: © Die Bundeswahlleiterin, Statistische Ämter des Bundes und der Länder, Wiesbaden 2024. <a href="https://www.govdata.de/dl-de/by-2-0">Datenlizenz Deutschland – Namensnennung 2.0</a>. Aggregation und Darstellung: Wahlatlas.</p>
+<p>Wahlkreiskarte für die Wahl zum 21. Deutschen Bundestag, © Die Bundeswahlleiterin, Statistisches Bundesamt, Wiesbaden 2024. Grundlage der Geoinformationen © GeoBasis-DE / BKG 2024.</p>
+</dialog>
+</body></html>

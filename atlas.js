@@ -1,30 +1,31 @@
 "use strict";
 const $ = id => document.getElementById(id);
-if (!window.ATLAS) {
+const germany = !!window.DE;
+if (!window.ATLAS && !germany) {
   $("error").hidden = false;
   throw Error("data.js fehlt");
 }
 let areas, towns, state, years, federal;
-const parties = [
+const parties = germany ? deParties() : [
   ["gruene","GRÜNE","#007556"], ["cdu","CDU","#253746"],
   ["afd","AfD","#006bb4"], ["spd","SPD","#c52332"],
   ["fdp","FDP","#996902"], ["linke","Die Linke","#ad2366"]
 ];
-const places = window.ATLAS.towns;
+const places = (window.DE || window.ATLAS).towns;
 const townsAZ = Object.keys(places).sort((a,b) => places[a].name.localeCompare(places[b].name, "de"));
 const number = n => n.toLocaleString("de-DE");
 const decimal = n => n.toLocaleString("de-DE", {minimumFractionDigits:1, maximumFractionDigits:1});
 const pct = n => n == null ? "–" : decimal(n) + " %";
 const delta = n => n == null ? "–" : (n >= .05 ? "+" : "") + decimal(Math.abs(n)<.05 ? 0 : n);
 const sign = n => n >= .05 ? "up" : n <= -.05 ? "down" : "";
-const code = id => String(id).padStart(2, "0");
+const code = id => String(id).padStart(germany ? 3 : 2, "0");
 const wkTitle = id => code(id) + " · " + areas[id].name;
 const selected = (button, on) => button.setAttribute("aria-pressed", String(on));
 const ui = {};
 let zoom = 1, cx = 310, cy = 355;
 const ballot = y => ui.first && (federal || y === "2026") ? y+"e" : y;
 const currentYear = () => ballot(ui.year);
-const current = () => towns[ui.ags] || areas[ui.wk] || {votes:state};
+const current = () => towns[ui.ags] || areas[ui.wk] || window.DE?.states[ui.land] || {votes:state};
 const part = () => parties[ui.party];
 const share = (area, year, party = ui.party) => {
   const v = area.votes[year];
@@ -45,14 +46,16 @@ const svg = (tag, attrs, parent) => {
 
 function restore() {
   const params = new URLSearchParams(location.hash.slice(1));
-  configure(params.get("wahl") === "btw");
+  configure(germany || params.get("wahl") === "btw");
   ui.year = years.includes(params.get("jahr")) ? params.get("jahr") : years.at(-1);
   ui.first = (federal || ui.year === "2026") && params.get("stimme") === "1";
   ui.compare = params.get("vergleich");
-  ui.party = Math.max(0, parties.findIndex(p => p[0] === params.get("partei")));
+  const index = parties.findIndex(p => p[0] === params.get("partei"));
+  ui.party = index >= 0 ? index : germany ? 2 : 0;
   ui.wk = Object.hasOwn(areas, params.get("wk")) ? params.get("wk") : "";
   ui.ags = Object.hasOwn(towns, params.get("ags")) ? params.get("ags") : "";
   if (ui.ags && !towns[ui.ags].wk.includes(+ui.wk)) ui.wk = townDistrict(ui.ags);
+  if (germany) deRestore(params);
   ui.mode = params.get("karte") === "delta" ? "delta" : "anteil";
   render(true);
 }
@@ -79,6 +82,11 @@ function showYear(y) {
 }
 
 function selectPlace(wk, ags = "") {
+  if (germany) {
+    if (ags && !towns[ags].wk.includes(+wk)) wk = townDistrict(ags);
+    ui.land = ags.slice(0,2) || areas[wk]?.land || ui.land;
+    if (wk || ags) ui.dots = true;
+  }
   ui.wk = String(wk);
   ui.ags = ags;
   $("tip").hidden = true;
@@ -97,15 +105,18 @@ function render(refit = false) {
   if (ui.wk) params.set("wk",ui.wk);
   if (ui.ags) params.set("ags",ui.ags);
   if (isDelta()) params.set("karte","delta");
+  if (germany) deFilters(params);
   try { history.replaceState(null, "", "#" + params); } catch { /* Local previews may restrict history. */ }
   document.documentElement.style.setProperty("--party", part()[2]);
   $("party").value = ui.party;
   $("wk").value = ui.wk;
-  options("compare", years.filter(y => y !== ui.year).map(y => [y,(federal ? "BTW " : "LTW ") + y]),ui.compare);
-  $("compare").disabled = federal;
-  const ids = townsAZ.filter(id => !ui.wk || towns[id].wk.includes(+ui.wk));
-  options("town", [["", "Alle (" + number(ids.length) + ")"], ...ids.map(id =>
-    [id, towns[id].name + (ui.wk ? "" : " · WK " + towns[id].wk.map(code).join("/"))])],ui.ags);
+  if (!germany) {
+    options("compare", years.filter(y => y !== ui.year).map(y => [y,(federal ? "BTW " : "LTW ") + y]),ui.compare);
+    $("compare").disabled = federal;
+    const ids = townsAZ.filter(id => !ui.wk || towns[id].wk.includes(+ui.wk));
+    options("town", [["", "Alle (" + number(ids.length) + ")"], ...ids.map(id =>
+      [id, towns[id].name + (ui.wk ? "" : " · WK " + towns[id].wk.map(code).join("/"))])],ui.ags);
+  }
   for (const b of $("years").children) selected(b, b.textContent === ui.year);
   for (const b of $("mode").children) selected(b, b.dataset.mode === ui.mode);
   for (const b of $("vote").children) selected(b, ui.first === (b.dataset.type === "erst"));
@@ -114,11 +125,12 @@ function render(refit = false) {
   $("back").textContent = ui.ags && ui.wk ? "Zum Wahlkreis" : "Landesansicht";
   drawResults();
   drawMap(refit);
+  if (germany) deDetails();
 }
 
 function drawResults() {
   const a = current(), v = a.votes[currentYear()], n = share(a, currentYear()), d = difference(a);
-  $("place").textContent = a.name || "Baden-Württemberg";
+  $("place").textContent = a.name || (germany ? "Deutschland" : "Baden-Württemberg");
   $("level").textContent = ui.ags ? "Gemeinde · WK " + a.wk.map(code).join(" / ") :
     ui.wk ? "Wahlkreis " + code(ui.wk) : "Landesübersicht";
   $("active").textContent = part()[1] + " · " + ui.year;
@@ -155,6 +167,7 @@ function drawResults() {
   });
   const notes = [];
   if (ui.ags && a.wk.length > 1) notes.push("Das Ergebnis umfasst die gesamte Stadt über alle Wahlkreise.");
+  if (germany) return;
   if (federal) {
     const missing = years.filter(y => !a.votes[y]);
     if (missing.length) notes.push(missing.join(" und ") + ": Gemeinsame Briefwahl, kein separates Gemeindeergebnis.");
@@ -165,19 +178,20 @@ function drawResults() {
   }
   if (!a.votes["2016"]) notes.push("2011 und 2016 fehlen Teilergebnisse der geteilten Stadt.");
   if (!a.votes["2021"]) notes.push("Für 2021 ist die örtliche Zuordnung der Briefwahl unsicher.");
+  if (!a.votes["2026"]) notes.push("2026: Keine separate Briefwahl, daher kein Gemeindeergebnis.");
   if (ui.party === 2) notes.push("Die AfD trat 2011 nicht an.");
   if ((ui.year < "2021" || ui.compare < "2021") && !ui.ags) notes.push("2011 und 2016 sind Summen der zugeordneten Gemeinden.");
   notes.push("Bis 2021 eine Stimme, 2026 " + (ui.first ? "Erststimmen." : "Zweitstimmen."));
   $("note").textContent = notes.join(" ");
 }
 
-function colorRamp(values) {
+function colorRamp(values, count=Object.keys(areas).length) {
   const lo = values.length ? Math.min(...values) : 0, hi = values.length ? Math.max(...values) : 0;
   const bound = Math.max(Math.abs(lo), Math.abs(hi), .1);
   function paint(n) {
     if (n == null) return "url(#na)";
     const t = isDelta() ? Math.abs(n)/bound : .08 + .92*(n-lo)/(hi-lo || 1);
-    const color = isDelta() ? (n < 0 ? "#b94922" : "#006856") : ui.party === 4 ? "#e5aa00" : part()[2];
+    const color = isDelta() ? (n < 0 ? "#b94922" : "#006856") : part()[1] === "FDP" ? "#e5aa00" : part()[2];
     return "color-mix(in srgb," + color + " " + (t*100).toFixed(2) + "%,white)";
   }
   const low = isDelta() ? -bound : lo, high = isDelta() ? bound : hi;
@@ -187,17 +201,21 @@ function colorRamp(values) {
   scale.style.background = "linear-gradient(to right,"+paint(low)+","+paint((low+high)/2)+","+paint(high)+")";
   $("legend").replaceChildren();
   if (values.length) $("legend").append(format(low),scale,format(high));
-  if (values.length < Object.keys(areas).length) {
+  if (values.length < count) {
     const key = document.createElement("span");
     key.className = "hatch";
-    $("legend").append(key,values.length ? "ohne Wert" : "Keine vergleichbaren Wahlkreiswerte");
+    $("legend").append(key,values.length ? "ohne Wert" : "Keine vergleichbaren Werte");
   }
   return paint;
 }
 
 function listen(el, area, title, action) {
   el.addEventListener("click", e => { if (!dragged) action(); });
-  el.addEventListener("pointermove", e => {
+  el.addEventListener("pointermove", e => showTip(e,area,title));
+  el.onpointerleave = () => $("tip").hidden = true;
+}
+
+function showTip(e,area,title) {
     if (dragged || e.pointerType !== "mouse") return;
     const rect = $("canvas").getBoundingClientRect(), tip = $("tip");
     const change = difference(area);
@@ -206,11 +224,10 @@ function listen(el, area, title, action) {
     tip.hidden = false;
     tip.style.left = Math.max(4,Math.min(e.clientX-rect.left+12,rect.width-tip.offsetWidth-5))+"px";
     tip.style.top = Math.max(4,e.clientY-rect.top-tip.offsetHeight-10)+"px";
-  });
-  el.onpointerleave = () => $("tip").hidden = true;
 }
 
 function drawMap(refit) {
+  if (germany) return deMap(refit);
   const values = Object.values(areas).map(mapValue).filter(n => n != null);
   const paint = colorRamp(values);
   $("maptitle").textContent = part()[1] + (isDelta() ? " · " + ui.year + " gegenüber " + ui.compare : " · " + ui.year);
@@ -237,14 +254,16 @@ function drawMap(refit) {
 }
 
 function view() {
-  zoom = Math.max(1,Math.min(16,zoom));
+  const maxZoom = germany ? 150 : 16;
+  zoom = Math.max(1,Math.min(maxZoom,zoom));
   const w=620/zoom,h=710/zoom;
   cx=Math.max(w/2,Math.min(620-w/2,cx));
   cy=Math.max(h/2,Math.min(710-h/2,cy));
   $("map").setAttribute("viewBox",[cx-w/2,cy-h/2,w,h].join(" "));
   $("map").classList.toggle("zoomed",zoom>1);
   $("minus").disabled = zoom<=1;
-  $("plus").disabled = zoom>=16;
+  $("plus").disabled = zoom>=maxZoom;
+  if (germany) return deView();
   $("labels").replaceChildren();
   $("places").replaceChildren();
   const cities = ["08111000","08212000","08221000","08311000","08421000","08121000","08335043","08416041","08231000"];
@@ -285,9 +304,9 @@ $("minus").onclick = () => {zoom/=1.6; view();};
 $("fit").onclick = () => {zoom=1;view();};
 $("info").onclick = $("source").onclick = () => $("method").showModal();
 $("party").onchange = e => {ui.party=+e.target.value; render();};
-$("compare").onchange = e => {ui.compare=e.target.value; render();};
+if (!germany) $("compare").onchange = e => {ui.compare=e.target.value; render();};
 $("wk").onchange = e => selectPlace(e.target.value);
-$("town").onchange = e => selectPlace(ui.wk,e.target.value);
+if (!germany) $("town").onchange = e => selectPlace(ui.wk,e.target.value);
 $("back").onclick = () => selectPlace(ui.ags ? ui.wk : "");
 $("reset").onclick = () => {
   Object.assign(ui,{year:years.at(-1),first:false,compare:"2021",party:0,wk:"",ags:"",mode:"anteil"});
@@ -298,10 +317,12 @@ for (const b of $("vote").children) b.onclick=()=>{ui.first=b.dataset.type==="er
 function configure(bt) {
   if (bt === federal) return;
   federal = bt;
-  ({areas, towns, state} = bt ? window.ATLAS.btw : window.ATLAS);
+  ({areas, towns, state} = window.DE || (bt ? window.ATLAS.btw : window.ATLAS));
   years = bt ? ["2021","2025"] : ["2011","2016","2021","2026"];
-  selected($("ltw"), !bt);
-  selected($("btw"), bt);
+  if (!germany) {
+    selected($("ltw"), !bt);
+    selected($("btw"), bt);
+  }
   $("boundaries").textContent = "Gebietsstand " + years.at(-1);
   for (const id of ["years","trend","regions"]) $(id).replaceChildren();
   $("tip").hidden = true;
@@ -325,12 +346,15 @@ parties.forEach((p,i)=>{
   const b=document.createElement("button");
   b.innerHTML="<span>"+p[1]+"</span><span class='track'><i></i></span><b></b><span></span>";
   b.id="bar"+i;
-  b.querySelector("i").style.background=i===4?"#f1bd16":p[2];
+  b.querySelector("i").style.background=p[1]==="FDP"?"#f1bd16":p[2];
   b.onclick=()=>{ui.party=i;render();b.focus({preventScroll:true});};
   $("bars").append(b);
 });
-$("ltw").onclick=()=>chooseElection(false);
-$("btw").onclick=()=>chooseElection(true);
+if (germany) deSetup();
+else {
+  $("ltw").onclick=()=>chooseElection(false);
+  $("btw").onclick=()=>chooseElection(true);
+}
 options("party", parties.map((p,i)=>[i,p[1]]),0);
 window.addEventListener("hashchange",restore);
 restore();

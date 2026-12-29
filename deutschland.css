@@ -1,0 +1,33 @@
+.intro h1{font-size:27px}
+#layer button{min-height:37px;font-size:15px}
+#town{display:block;width:100%;margin-top:6px;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:14px;font-weight:550;color:var(--ink);height:41px;padding:0 10px}
+#bars button{grid-template-columns:minmax(76px,1.35fr) 1fr 60px 48px;overflow-wrap:anywhere}
+#bars{max-height:348px;overflow:auto}
+#dots circle{cursor:pointer;stroke:#718489;stroke-width:.35;vector-effect:non-scaling-stroke}
+#dots .pin,#dots circle:hover{stroke:#082937;stroke-width:2.5}
+#profile{margin-top:16px;border-top:1px solid var(--border);padding-top:16px}
+#profile p{margin:6px 0}
+#ages{font-size:12px;color:var(--muted)}
+#ages div{display:grid;grid-template-columns:78px 1fr auto;align-items:center;margin-top:8px}
+#ages i{height:9px;border-radius:3px;background:#4f9a91}
+#ages b{font-variant-numeric:tabular-nums}
+.comparison{margin-top:18px;padding:20px}
+.comparison p{margin:8px 0 15px}
+.scroll{overflow:auto;max-height:560px;border:1px solid var(--border);border-radius:10px}
+table{width:100%;font-size:13px;border-spacing:0;font-variant-numeric:tabular-nums;text-align:right}
+td,th{padding:8px;white-space:nowrap;border-bottom:1px solid var(--border)}
+thead{position:sticky;top:0;z-index:2;background:#f1f5f6}
+th[colspan]{text-align:center;background:#e2f2eb;color:#065742}
+th[colspan]:last-child{background:#e5effa;color:#173b63}
+td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:#f8fafb;white-space:normal;min-width:175px}
+td:nth-child(2),td:nth-child(7),th:nth-child(2),th:nth-child(7){border-left:1px solid var(--border)}
+td:nth-child(3),td:nth-child(8){font-weight:700;color:var(--party)}
+tr:hover td{background:#eff7f4}
+table button{font:inherit;min-height:26px;padding:0;color:var(--brand);text-align:left;background:none;border:none}
+table button:hover{text-decoration:underline}
+@media(max-width:760px){
+#layer button{flex:1}
+.comparison{padding:12px}
+td:first-child,th:first-child{min-width:120px;max-width:140px}
+#map text{font-size:14px}
+}

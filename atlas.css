@@ -13,6 +13,14 @@ header{background:white;border-bottom:1px solid var(--border)}
 header .line{height:69px;justify-content:flex-start}
 header strong{font-size:23px;letter-spacing:-.9px}
 .region{border-left:1px solid var(--border);padding-left:14px;color:var(--muted)}
+.atlas-nav{display:flex;align-items:center;gap:4px;padding-left:9px;border-left:1px solid var(--border)}
+.atlas-nav a{padding:9px 12px;border-radius:9px;color:var(--muted);font-size:14px;font-weight:600;text-decoration:none}
+.atlas-nav a:hover,.atlas-nav [aria-current]{background:#e5f4ee;color:var(--brand)}
+@media(max-width:680px){
+header .line:has(.atlas-nav){height:auto;flex-wrap:wrap;padding:9px 0}
+.atlas-nav{order:1;width:100%;padding:0;border:0}
+.atlas-nav a{flex:auto;text-align:center;padding:8px 4px}
+}
 .subtle{background:none;border:none;color:var(--brand);font-size:13px;padding:0}
 header button{margin-left:auto}
 .intro{margin:24px 0 18px}
