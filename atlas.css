@@ -171,3 +171,82 @@ dialog p{margin-top:9px;font-size:14px}
 .results{padding:18px}
 #map text{font-size:18px}
 }
+
+/* The atlas and the private planning app share this stylesheet. */
+#filterToggle,#fullMap,#mapActions,#ageMode,#agePrev,#ageNext{display:none}
+@media(max-width:760px){
+  .atlas header .line{height:auto;flex-wrap:wrap;gap:4px;padding:5px 0}
+  .atlas .atlas-nav{order:1;width:100%;padding:0;border:0}
+  .atlas .atlas-nav a{flex:auto;text-align:center;padding:11px 2px}
+  .atlas #info{width:40px;height:42px}
+  .atlas #install{min-height:40px}
+  .atlas .intro{gap:4px;margin:8px 0}
+  .atlas #years{margin:0}
+  .atlas #years button,.atlas #layer button,.atlas #elections button,.atlas .tabs button{min-height:40px}
+  .atlas #elections button{font-size:14px}
+  #filterToggle{display:flex;align-items:center;width:100%;gap:8px;min-height:46px;color:var(--brand);font-size:14px;margin-bottom:8px;border-radius:12px}
+  #filterName{margin-left:auto;max-width:48%;color:var(--muted);font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #filterToggle:after{content:"";width:7px;height:7px;transform:rotate(45deg);border:solid currentColor;border-width:0 2px 2px 0;margin:-3px 3px 0}
+  #filterToggle[aria-expanded=true]:after{transform:rotate(225deg);margin-top:5px}
+  #filterToggle[aria-expanded=false]+#filters{display:none}
+  #filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px}
+  #filters label:nth-child(n+3){grid-column:1/-1}
+  #filters select,#filters #town{height:46px;font-size:16px;min-width:0}
+  #filters #reset{position:static;grid-column:1/-1;color:var(--brand);font-size:17px;background:#eef7f4;height:44px}
+  #filters #reset:after{content:" Auswahl zurücksetzen";font-size:14px}
+  #mapCard{position:relative}
+  #mapCard .maphead{display:block;padding:12px}
+  #mapCard .maphead>div:first-child{min-height:45px;padding-right:82px}
+  #maptitle{font-size:17px;overflow-wrap:anywhere}
+  #subtitle{font-size:12px;line-height:1.35}
+  #mode{margin-top:9px}
+  #fullMap{display:block;position:absolute;right:10px;top:10px;min-height:44px;min-width:76px;padding:0 9px;color:var(--brand);font-size:14px}
+  #mapCard .canvas{min-height:0;flex:none;height:clamp(340px,59svh,calc(108vw + 60px))}
+  #mapCard #map{top:56px;height:calc(100% - 56px);user-select:none;-webkit-user-select:none}
+  #mapCard #map text{font-size:22px}
+  #layout #map.zoomed{touch-action:pan-y}
+  #mapCard .zoom{display:flex;gap:4px}
+  #mapCard .zoom button,#mapCard #locate{min-height:44px}
+  #mapCard .zoom button{width:44px;font-size:21px}
+  #mapCard #locate{padding:0 8px;gap:4px}
+  #mapCard #legend{padding:8px;gap:7px}
+  #mapActions{display:flex;gap:6px;padding:8px;border-top:1px solid var(--border)}
+  #mapActions button{min-height:54px;font-size:14px;border:none;border-radius:10px}
+  #mapResult{flex:1;min-width:0;text-align:left;background:#f0f5f6}
+  #mapResult span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #mapScore{display:block;color:var(--brand);font-size:13px;margin-top:3px}
+  #mapProfile{background:var(--brand);color:white;min-width:84px}
+  html:has(#mapDialog[open]){overflow:hidden;overscroll-behavior:none}
+  #mapDialog{width:100%;max-width:none;height:100dvh;max-height:none;inset:0;margin:0;border-radius:0;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+  #mapDialog #mapCard{height:100%;border:0;border-radius:0}
+  #mapDialog #mapCard .canvas{flex:1;height:auto}
+  #mapDialog #map{touch-action:none}
+  #mapDialog #mode{display:none}
+  #mapDialog #fullMap{background:var(--brand);color:white}
+  #mapDialog button{float:none;font-size:14px}
+  #mapDialog h2{margin:0}
+  #results,#profile{padding:15px;scroll-margin-top:8px}
+  #results #back,#toProfile,#toMap,#results #bars button,#more{min-height:44px}
+  #profile h2,#place{font-size:22px;overflow-wrap:anywhere}
+  #profile #facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0 20px}
+  #profile #facts dd{font-size:18px}
+  #profile #structure div{grid-template-columns:1fr;gap:4px;font-size:15px}
+  #ageMode{display:flex;margin-top:12px}
+  #ageMode button{flex:1;padding:0 4px}
+  #ages{height:150px;margin-top:18px}
+  #ages.compact{margin-bottom:39px}
+  #ages.compact .age-plot span{transform:translateX(50%);right:50%;font-size:12px}
+  .age-detail{display:flex;align-items:center;gap:6px;margin-top:12px}
+  #agePrev,#ageNext{display:block;min-width:44px;height:48px;color:var(--brand);font-size:22px}
+  #ageDetail{margin:0;flex:1;padding:8px 5px}
+  .atlas footer{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+}
+@media(max-width:350px){
+  #mapCard #locate svg{display:none}
+  #filterName{max-width:39%}
+  #mapCard .zoom button{width:41px}
+}
+@media(max-width:760px) and (max-height:520px){
+  #mapDialog #subtitle,#mapDialog #legend{display:none}
+}

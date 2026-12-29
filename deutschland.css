@@ -31,5 +31,15 @@ table button:hover{text-decoration:underline}
 #layer button{flex:1}
 .comparison{padding:12px}
 td:first-child,th:first-child{min-width:120px;max-width:140px}
-#map text{font-size:14px}
+.atlas .intro{display:grid;grid-template-columns:1.6fr 1fr;gap:5px}
+.intro>div{grid-column:1/-1}
+.intro h1{font-size:19px;letter-spacing:-.4px}
+.intro p{font-size:12px}
+#layer button,.atlas .intro #years button{font-size:13px;padding:0 2px}
+#results #bars{max-height:none}
+#legend:has(.basis-key) .scale{width:28%}
+#legend .basis-key{justify-content:center;flex-basis:40%}
+}
+@media(max-width:350px){
+.atlas .intro{grid-template-columns:1fr}
 }

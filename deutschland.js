@@ -223,8 +223,11 @@ function deMap(refit) {
 function deView() {
   const scale=Math.pow(zoom,.68);
   if (ui.dots && pointScale!==scale) {
+    const maxRadius = phone.matches ? 14 : 10;
+    const factor = phone.matches && ui.wk ? 1.4 : 1;
     for (const dot of $("dots").children) {
-      const radius=dot.dataset.id===ui.ags ? 10/zoom : Math.min(10/zoom,+dot.dataset.radius/scale);
+      const size = +dot.dataset.radius * factor;
+      const radius=dot.dataset.id===ui.ags ? maxRadius/zoom : Math.min(maxRadius/zoom,size/scale);
       if (dot.localName==="rect") {
         const side=radius*1.72;
         dot.setAttribute("x",-side/2);
@@ -243,7 +246,8 @@ function deView() {
     const [x,y]=town.point;
     const g=svg("g",{transform:"translate("+x+" "+y+") scale("+1/zoom+")"},$("labels"));
     const left=x>cx+130/zoom;
-    svg("text",{x:left ? -10 : 10,y:-7,"text-anchor":left ? "end" : "start"},g).textContent=town.name.split(",")[0];
+    const gap = ui.ags && phone.matches ? 17 : 10;
+    svg("text",{x:left ? -gap : gap,y:-7,"text-anchor":left ? "end" : "start"},g).textContent=town.name.split(",")[0];
   }
 }
 

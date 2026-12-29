@@ -22,6 +22,8 @@ const code = id => String(id).padStart(germany ? 3 : 2, "0");
 const wkTitle = id => code(id) + " · " + areas[id].name;
 const selected = (button, on) => button.setAttribute("aria-pressed", String(on));
 const ui = {};
+const phone = matchMedia("(max-width: 760px)");
+let compactAges = phone.matches;
 let zoom = 1, cx = 310, cy = 355;
 const ballot = y => ui.first && (federal || y === "2026") ? y+"e" : y;
 const currentYear = () => ballot(ui.year);
@@ -95,6 +97,7 @@ function selectPlace(wk, ags = "") {
   }
   ui.wk = String(wk);
   ui.ags = ags;
+  if (ags && phone.matches) $("filterToggle").setAttribute("aria-expanded","false");
   $("tip").hidden = true;
   render(true);
 }
@@ -134,13 +137,52 @@ function render(refit = false) {
   drawMap(refit);
   if (germany) deDetails();
   drawProfile();
+  $("filterName").textContent = $("place").textContent;
+  $("mapPlace").textContent = $("place").textContent;
+  const value = mapValue(current());
+  const score = value == null ? "–" : isDelta() ? delta(value)+" PP" : pct(value);
+  const basis = germany && ui.ags && deUrn(current()) ? "Nur Urne · " : "";
+  $("mapScore").textContent = basis + score + " · Ergebnis →";
+  $("mapProfile").hidden = !ui.ags;
 }
 
-$("toProfile").onclick = () => {
-  $("profile").focus({preventScroll:true});
-  $("profile").scrollIntoView({block:"start"});
+const mapDialog = $("mapDialog");
+function closeMap() {
+  if (!mapDialog.open) return;
+  mapDialog.close();
+  $("layout").prepend($("mapCard"));
+  $("fullMap").textContent = "Vollbild";
+  $("fullMap").focus({preventScroll:true});
+}
+$("fullMap").onclick = () => {
+  if (mapDialog.open) return closeMap();
+  mapDialog.append($("mapCard"));
+  $("fullMap").textContent = "Fertig";
+  mapDialog.showModal();
+  $("fullMap").focus({preventScroll:true});
 };
+mapDialog.oncancel = e => { e.preventDefault(); closeMap(); };
+phone.onchange = () => {
+  if (!phone.matches) closeMap();
+  compactAges = phone.matches;
+  if (ui.ags) drawAges(places[ui.ags]);
+  else delete $("profile").dataset.ags;
+  if (germany) pointScale=null;
+  view();
+};
+$("filterToggle").onclick = () => {
+  const expanded = $("filterToggle").getAttribute("aria-expanded") === "true";
+  $("filterToggle").setAttribute("aria-expanded",String(!expanded));
+};
+function jumpTo(id) {
+  closeMap();
+  $(id).focus({preventScroll:true});
+  $(id).scrollIntoView({block:"start"});
+}
+$("mapResult").onclick = () => jumpTo("results");
+$("toProfile").onclick = $("mapProfile").onclick = () => jumpTo("profile");
 $("toMap").onclick = () => {
+  if (phone.matches) return jumpTo("mapCard");
   $("toProfile").focus({preventScroll:true});
   $("canvas").scrollIntoView({block:"center"});
 };
@@ -185,16 +227,33 @@ function drawProfile() {
   drawAges(town);
 }
 
+function ageGroups(ages,compact) {
+  const starts = [0,3,6,10,15,18,20,25,30,35,40,45,50,55,60,65,75];
+  const bounds = compact ? [0,18,30,50,65] : starts;
+  return bounds.map((from,i) => {
+    const to = bounds[i+1];
+    const group = ages.slice(starts.indexOf(from),to ? starts.indexOf(to) : ages.length);
+    const [men,women] = group.reduce(([m,w],[a,b]) => [m+a,w+b],[0,0]);
+    return {men,women,label:to ? from+"–"+(to-1) : from+"+"};
+  });
+}
+
 function drawAges(town) {
   const chart = $("ages"), detail = $("ageDetail");
   chart.replaceChildren();
-  chart.hidden = $("ageKey").hidden = !town.ages;
+  chart.hidden = $("ageKey").hidden = $("ageMode").hidden =
+    $("agePrev").hidden = $("ageNext").hidden = !town.ages;
   if (!town.ages) {
     detail.textContent = "Für diese Gemeinde liegt keine passende Altersverteilung vor.";
     return;
   }
-  const starts = [0,3,6,10,15,18,20,25,30,35,40,45,50,55,60,65,75];
-  const totals = town.ages.map(([m,w]) => m+w);
+  const groups = ageGroups(town.ages,compactAges);
+  const totals = groups.map(({men,women}) => men+women);
+  chart.classList.toggle("compact",compactAges);
+  [...$("ageMode").children].forEach((button,i) => {
+    selected(button,compactAges === (i===0));
+    button.onclick = () => { compactAges = i===0; drawAges(town); };
+  });
   const peak = Math.max(...totals);
   const step = 10 ** Math.floor(Math.log10(peak));
   const ceiling = Math.ceil(peak/step*2)*step/2;
@@ -213,9 +272,12 @@ function drawAges(town) {
     plot.querySelector(".highlight")?.classList.remove("highlight");
     button.classList.add("highlight");
     detail.textContent = button.getAttribute("aria-label");
+    $("agePrev").disabled = !button.previousElementSibling;
+    $("ageNext").disabled = !button.nextElementSibling;
   };
-  town.ages.forEach(([men,women],i) => {
-    const label = i===starts.length-1 ? "75+" : starts[i]+"–"+(starts[i+1]-1);
+  $("agePrev").onclick = () => highlight(plot.querySelector(".highlight").previousElementSibling);
+  $("ageNext").onclick = () => highlight(plot.querySelector(".highlight").nextElementSibling);
+  groups.forEach(({men,women,label},i) => {
     const b = document.createElement("button");
     b.innerHTML = "<i></i><i></i><span></span>";
     b.children[0].style.height = 100*men/ceiling+"%";
@@ -223,7 +285,8 @@ function drawAges(town) {
     b.lastChild.textContent = label;
     b.setAttribute("aria-label",label+" Jahre · "+number(totals[i])+" Personen ("+
       pct(100*totals[i]/town.population)+") · Männer: "+number(men)+" · Frauen: "+number(women));
-    b.onpointerenter = b.onfocus = b.onclick = () => highlight(b);
+    b.onpointerenter = e => { if (e.pointerType === "mouse") highlight(b); };
+    b.onfocus = b.onclick = () => highlight(b);
     plot.append(b);
   });
   highlight(plot.children[totals.indexOf(peak)]);
@@ -356,8 +419,8 @@ function drawMap(refit) {
   view();
 }
 
-function view() {
-  const maxZoom = germany ? 150 : 16;
+const maxZoom = germany ? 150 : 16;
+function view(preview = false) {
   zoom = Math.max(1,Math.min(maxZoom,zoom));
   const w=620/zoom,h=710/zoom;
   cx=Math.max(w/2,Math.min(620-w/2,cx));
@@ -366,6 +429,7 @@ function view() {
   $("map").classList.toggle("zoomed",zoom>1);
   $("minus").disabled = zoom<=1;
   $("plus").disabled = zoom>=maxZoom;
+  if (preview) return;
   drawLocation();
   if (germany) return deView();
   $("labels").replaceChildren();
@@ -377,21 +441,60 @@ function view() {
     const near = ui.wk && town.wk.includes(+ui.wk) && zoom>1.3;
     if (!active && !near && (!cities.includes(id) || zoom>2)) continue;
     const group = svg("g",{transform:"translate("+x+" "+y+") scale("+1/zoom+")"},active || near ? $("places") : $("labels"));
-    const dot = svg("circle",{r:active ? 9 : near ? 5 : 3.5, class:active ? "pin" : "",fill:"#162f38"},group);
+    const r = active ? 9 : near ? 5 : 3.5;
+    const dot = svg("circle",{r:phone.matches && (active || near) ? r*1.6 : r, class:active ? "pin" : "",fill:"#162f38"},group);
     if (active || near) listen(dot,town,town.name,()=>selectPlace(ui.wk,id));
     if (active || (!near && !ui.ags)) {
       const left = x > cx + w*.23;
-      svg("text",{x:left ? -12 : 12,y:5,"text-anchor":left ? "end" : "start"},group).textContent=town.name;
+      const gap = active && phone.matches ? 19 : 12;
+      svg("text",{x:left ? -gap : gap,y:5,"text-anchor":left ? "end" : "start"},group).textContent=town.name;
     }
   }
 }
 
-let drag, dragged = false;
+let drag, dragged = false, pinch;
+const pointers = new Map();
 $("map").onpointerdown = e => {
+  if (e.pointerType === "mouse") {
+    pointers.clear();
+    pinch=null;
+    drag=null;
+  }
+  if (pointers.size >= 2) return;
+  pointers.set(e.pointerId,e);
+  if (pointers.size === 2) {
+    const [a,b] = pointers.values();
+    const mid = new DOMPoint((a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2);
+    const matrix = $("map").getScreenCTM();
+    pinch = {zoom,scale:matrix.a,anchor:mid.matrixTransform(matrix.inverse()),
+      distance:Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY))};
+    drag=null;
+    dragged=true;
+    $("tip").hidden=true;
+    for (const id of pointers.keys()) $("map").setPointerCapture(id);
+    return;
+  }
   dragged=false;
-  if (zoom>1) drag={x:e.clientX,y:e.clientY,cx,cy};
+  // On the inline phone map a single swipe scrolls the page, even after zooming.
+  if (zoom>1 && (e.pointerType!=="touch" || !phone.matches || mapDialog.open)) {
+    drag={x:e.clientX,y:e.clientY,cx,cy};
+  }
 };
 $("map").onpointermove = e => {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId,e);
+  if (pinch) {
+    const [a,b] = pointers.values();
+    const rect=$("map").getBoundingClientRect();
+    const ratio=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/pinch.distance;
+    zoom=Math.min(maxZoom,Math.max(1,pinch.zoom*ratio));
+    const scale=pinch.scale*zoom/pinch.zoom;
+    cx=pinch.anchor.x-((a.clientX+b.clientX-rect.width)/2-rect.left)/scale;
+    cy=pinch.anchor.y-((a.clientY+b.clientY-rect.height)/2-rect.top)/scale;
+    // Scale the SVG during the gesture; resize thousands of markers only on release.
+    view(true);
+    return;
+  }
   if (!drag || !e.buttons) return;
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
   if (Math.hypot(dx,dy)<5) return;
@@ -402,7 +505,14 @@ $("map").onpointermove = e => {
   cx=drag.cx-dx/scale; cy=drag.cy-dy/scale;
   view();
 };
-$("map").onpointerup = $("map").onpointercancel = () => {drag=null;};
+$("map").onpointerup = $("map").onpointercancel = e => {
+  if (!pointers.delete(e.pointerId)) return;
+  drag=null;
+  if (pinch) {
+    pinch=null;
+    view();
+  }
+};
 $("plus").onclick = () => {zoom*=1.6; view();};
 $("minus").onclick = () => {zoom/=1.6; view();};
 $("fit").onclick = () => {zoom=1;view();};

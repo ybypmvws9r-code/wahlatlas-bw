@@ -11,12 +11,12 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <title>Wahlatlas · Baden-Württemberg</title>
-<link rel="stylesheet" href="atlas.css?v=1a1602247ef692f8">
+<link rel="stylesheet" href="atlas.css?v=861db4c92ddbe519">
 <script defer src="data.js?v=6c0b4b8e3e06e791"></script>
 <script defer src="app.js?v=9e904a30aa08a726"></script>
-<script defer src="atlas.js?v=af98001bd5332f6d"></script>
+<script defer src="atlas.js?v=de6d637a9f21396b"></script>
 </head>
-<body>
+<body class="atlas">
 <header><div class="wrap line">
 <svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><path fill="#008464" d="M1 7 11 3v26L1 33z"/><path fill="#77cfa6" d="m13 3 10 5v25l-10-4z"/><path fill="#005745" d="m25 8 10-5v25l-10 5z"/></svg>
 <strong>Wahlatlas</strong><nav class="atlas-nav" aria-label="Region"><a href="index.html" aria-current="page">Baden-Württemberg</a><a href="deutschland.html">Deutschland</a></nav>
@@ -30,17 +30,22 @@
 </nav>
 <nav id="years" class="tabs" aria-label="Wahljahr"></nav></div>
 <div id="error" role="alert" hidden>Die Wahldaten konnten nicht geladen werden. Bitte lade die Seite erneut.</div>
-<section class="filters" aria-label="Auswahl">
+<button id="filterToggle" aria-expanded="false" aria-controls="filters">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+Suche &amp; Filter <span id="filterName"></span></button>
+<section class="filters" id="filters" aria-label="Auswahl">
 <label>Partei<select id="party"></select></label>
 <label>Vergleich mit<select id="compare"></select></label>
 <label>Wahlkreis<select id="wk"></select></label>
 <label>Gemeinde<select id="town"></select></label>
 <button id="reset" title="Auswahl zurücksetzen" aria-label="Auswahl zurücksetzen">↺</button>
 </section>
-<div class="grid">
-<section class="card map">
+<dialog id="mapDialog" aria-labelledby="maptitle"></dialog>
+<div class="grid" id="layout">
+<section class="card map" id="mapCard" tabindex="-1">
 <div class="line maphead"><div><h2 id="maptitle">Wahlkreise</h2><p id="subtitle"></p></div>
 <div class="tabs" id="mode"><button data-mode="anteil">Anteil</button><button data-mode="delta">Veränderung</button></div></div>
+<button id="fullMap" aria-haspopup="dialog">Vollbild</button>
 <div class="canvas" id="canvas">
 <svg id="map" viewBox="0 0 620 710" aria-label="Interaktive Wahlkreiskarte Baden-Württemberg" role="group">
 <defs><pattern id="na" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#e1e6e9"/><path d="M0 6L6 0" stroke="#b6c0c6"/></pattern></defs>
@@ -51,8 +56,12 @@
 <div id="locationBox" hidden><span id="locationStatus" role="status"></span><button id="clearLocation" aria-label="Standort ausblenden">×</button></div>
 <div id="tip" hidden></div></div>
 <div id="legend"></div>
+<div id="mapActions">
+<button id="mapResult"><span id="mapPlace"></span><strong id="mapScore"></strong></button>
+<button id="mapProfile" hidden>Profil →</button>
+</div>
 </section>
-<aside class="card results">
+<aside class="card results" id="results" tabindex="-1">
 <div class="line"><small id="level"></small><button class="subtle" id="back">Landesansicht</button></div>
 <div class="line place-line"><h2 id="place"></h2><button class="subtle" id="toProfile" hidden>Gemeindeprofil ↓</button></div>
 <div id="vote" class="tabs"><button data-type="zweit">Zweitstimme</button><button data-type="erst">Erststimme</button></div>
@@ -71,9 +80,13 @@
 <div class="profile-grid">
 <div><h3>Altersstruktur</h3>
 <p>Einwohner je Altersgruppe · nicht nur Wahlberechtigte</p>
+<div class="tabs" id="ageMode" role="group" aria-label="Altersstruktur anzeigen" hidden>
+<button>5 Gruppen</button><button>17 Gruppen</button></div>
 <div id="ages" role="group" aria-label="Altersgruppen in Jahren"></div>
 <div id="ageKey"><span>Männer</span><span>Frauen</span></div>
-<p id="ageDetail" aria-live="polite"></p></div>
+<div class="age-detail"><button id="agePrev" aria-label="Vorherige Altersgruppe" hidden>‹</button>
+<p id="ageDetail" aria-live="polite"></p>
+<button id="ageNext" aria-label="Nächste Altersgruppe" hidden>›</button></div></div>
 <div><h3>Strukturdaten</h3><dl id="structure"></dl></div>
 </div>
 </section>
