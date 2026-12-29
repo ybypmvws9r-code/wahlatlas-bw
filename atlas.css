@@ -22,7 +22,9 @@ h3{font-size:16px;letter-spacing:-.3px}
 .tabs{display:flex;background:#e6edef;border-radius:10px;padding:4px;gap:3px}
 .tabs button{background:transparent;border:0;min-height:32px;color:#49616d;font-size:13px}
 .tabs button[aria-pressed=true]{color:var(--ink);background:white;box-shadow:0 1px 5px #142b3921}
-#years button{padding:0 22px;font-size:15px;min-height:37px}
+#elections button{font-size:clamp(15px,2vw,21px);letter-spacing:-.55px;min-height:41px}
+#elections button[aria-pressed=true]{color:white;background:var(--brand)}
+#years button{padding:0 18px;font-size:15px;min-height:37px}
 #years button[aria-pressed=true]{color:white;background:#123d3b}
 .filters,.card{background:white;box-shadow:0 2px 6px #19374606;border:1px solid var(--border);border-radius:16px}
 .filters{display:grid;grid-template-columns:1fr 1fr 1.5fr 1.5fr auto;gap:16px;padding:16px 21px;align-items:end;margin-bottom:18px}
@@ -94,9 +96,10 @@ dialog p{margin-top:9px;font-size:14px}
 @media(max-width:760px){
 .wrap{width:94%}.region{display:none}header strong{font-size:20px}header .line{height:56px;gap:7px}
 .intro{margin:16px 0 12px;align-items:stretch;flex-direction:column}
-#years button{flex:1;padding:0}
+#years button,#elections button{flex:1;padding:0}
 .filters{grid-template-columns:1fr 1fr;position:relative;margin-bottom:12px}
-#reset{position:absolute;right:0;top:-105px;border:0;background:transparent}
+#reset{position:absolute;right:0;top:-57px;border:0;background:transparent}
+#years{margin-right:46px}
 .grid{display:flex;flex-direction:column;gap:12px}
 .canvas{min-height:clamp(370px,112vw,560px)}
 .maphead{gap:10px}.maphead .tabs{width:100%}.maphead button{flex:1}

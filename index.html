@@ -17,7 +17,11 @@
 <button id="info" class="subtle">ⓘ &nbsp; Daten &amp; Methodik</button>
 </div></header>
 <main class="wrap">
-<div class="line intro"><h1>Landtagswahlen</h1><nav id="years" class="tabs" aria-label="Wahljahr"></nav></div>
+<div class="line intro">
+<nav id="elections" class="tabs" aria-label="Wahlart">
+<button id="ltw">Landtagswahlen</button><button id="btw">Bundestagswahlen</button>
+</nav>
+<nav id="years" class="tabs" aria-label="Wahljahr"></nav></div>
 <div id="error" role="alert" hidden>Die Wahldaten konnten nicht geladen werden. Bitte lade die Seite erneut.</div>
 <section class="filters" aria-label="Auswahl">
 <label>Partei<select id="party"></select></label>
@@ -50,21 +54,27 @@
 <p class="notice" id="note"></p>
 </aside>
 </div>
-<footer>Inoffizielle Auswertung · Gebietsstand 2026 · <button class="subtle" id="source">Quellen und Datenlücken</button></footer>
+<footer>Inoffizielle Auswertung · <span id="boundaries"></span> · <button class="subtle" id="source">Quellen und Datenlücken</button></footer>
 </main>
 <dialog id="method"><form method="dialog"><button aria-label="Schließen">×</button></form>
 <h2>Daten &amp; Methodik</h2>
 <p>Dies ist keine amtliche Veröffentlichung. Eine Prüfung gegen alle endgültigen amtlichen Ergebnisse steht noch aus.</p>
 <h3>Was zeigt die Karte?</h3>
-<p>Jede Fläche steht für einen Wahlkreis in den Grenzen von 2026. Über die Gemeindeauswahl siehst du das gesamte Gemeindeergebnis, auch bei geteilten Städten. Punkte markieren die Lage, keine Gemeindegrenzen.</p>
+<p>Die Karte zeigt 70 Landtagswahlkreise (2026) oder 38 Bundestagswahlkreise (2025). Über die Gemeindeauswahl siehst du das gesamte Gemeindeergebnis, auch bei geteilten Städten. Punkte markieren die Lage, keine Gemeindegrenzen.</p>
 <p>Der Anteil entspricht den Parteistimmen geteilt durch alle gültigen Stimmen. Die Veränderung ist der Anteil im gewählten Jahr abzüglich des Vergleichsanteils in Prozentpunkten (PP). Die Balken zeigen sechs Parteien. Weitere Parteien sind im Nenner enthalten. Die Farbskala passt sich den Wahlkreisergebnissen an.</p>
-<h3>2011 und 2016</h3>
+<h3>Bundestagswahlen 2021 und 2025</h3>
+<p>Quelle: Die Bundeswahlleiterin, Wahlbezirksergebnisse für Baden-Württemberg
+(<a href="https://www.bundeswahlleiterin.de/bundestagswahlen/2021/ergebnisse/bund-99/land-8.html">2021</a>,
+<a href="https://www.bundeswahlleiterin.de/bundestagswahlen/2025/ergebnisse/bund-99/land-8.html">2025</a>).
+Für beide Jahre gilt dieselbe Stimmenart. Bei gemeinsamer Briefwahl fehlen Gemeindeanteile (2021: 38, 2025: 41 Gemeinden). Die Stimmen zählen vollständig im Wahlkreis und im Land. Im Wahlkreis Pforzheim gab es 2025 keine GRÜNE Direktkandidatur.</p>
+<h3>Landtagswahlen 2011 und 2016</h3>
 <p>Gemeindetabelle 14311_0005 des Statistischen Landesamts, jeweils eine Stimme. Die Landessumme ist die Summe der Gemeinden und kann durch gemeinsame Briefwahl abweichen. Wahlkreise mit geteilten Städten bleiben schraffiert. 2011 trat die AfD nicht an.</p>
-<h3>2021</h3>
+<h3>Landtagswahl 2021</h3>
 <p>Lokale Wahlbezirksdaten aus den kommunalen Ergebnisportalen. Alle 70 Wahlkreissummen wurden zwischen CSV und Datenbank abgeglichen. Der Landeswert ist eine Summe der vorliegenden Bezirke. Gemeinden ohne eindeutig zuordenbaren Briefwahlanteil oder mit unplausibler Beteiligung bleiben im Vergleich offen.</p>
-<h3>2026</h3>
+<h3>Landtagswahl 2026</h3>
 <p>Landes- und Wahlkreiszeilen aus dem lokalen Ergebnisimport. Gemeinden aus Urnen- und Briefwahlbezirken. 2.039 gültige Zweitstimmen aus fünf überörtlichen Briefwahlbezirken sind nur in Wahlkreis und Land enthalten. Im Zeitverlauf wird die ausgewählte Stimmenart 2026 mit der früheren Einzelstimme verglichen.</p>
 <h3>Kartengrundlage</h3>
+<p>© Der Bundeswahlleiter, Statistisches Bundesamt, Wiesbaden 2024,<br>Wahlkreiskarte für die Wahl zum 21. Deutschen Bundestag<br>Grundlage der Geoinformationen © Geobasis-DE / BKG 2024<br>(Auszug: Statistisches Landesamt Baden-Württemberg, Fellbach 2024)</p>
 <p>© Statistisches Landesamt Baden-Württemberg, Fellbach 2025<br>Wahlkreiskarte für die Landtagswahl 2026 in Baden-Württemberg<br>Kartengrundlage: LGL (www.lgl-bw.de), Stadt Freiburg, Stadt Karlsruhe, Stadt Mannheim, Landeshauptstadt Stuttgart</p>
 </dialog>
 </body></html>
