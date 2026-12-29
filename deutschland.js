@@ -164,25 +164,6 @@ function deDetails() {
   }
   $("more").hidden=n<=7;
   $("more").textContent=expanded ? "Weniger anzeigen" : "Alle " + n + " Ergebnisse anzeigen";
-  $("profile").hidden = !ui.ags;
-  if (ui.ags) {
-    $("facts").textContent = number(a.population)+" Einwohner · "+number(a.size)+" km² · "+
-      number(Math.round(a.population/a.size))+" Einwohner/km²";
-    $("structure").textContent = [a.kind,a.density,a.region && a.region!=="Keine FUA" ? "Stadtregion "+a.region : ""].filter(Boolean).join(" · ");
-    $("ages").replaceChildren();
-    if (a.ages) {
-      const labels=["0–17","18–29","30–49","50–64","65+"];
-      a.ages.forEach((v,i)=>{
-        const row=document.createElement("div");
-        row.innerHTML="<span></span><i></i><b></b>";
-        row.firstChild.textContent=labels[i]+" Jahre";
-        row.children[1].style.width=100*v/a.population+"%";
-        row.lastChild.textContent=pct(100*v/a.population);
-        row.title=number(v)+" Personen";
-        $("ages").append(row);
-      });
-    } else $("ages").textContent="Keine vollständige Altersverteilung.";
-  }
   deTable();
 }
 

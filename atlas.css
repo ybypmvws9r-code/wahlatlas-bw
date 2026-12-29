@@ -67,6 +67,47 @@ p,#diff,#base,footer{font-size:13px;line-height:1.55;color:var(--muted)}
 .results>.line:first-child{min-height:23px}
 #back{min-height:23px}
 #place{font-size:25px;margin:5px 0 14px;letter-spacing:-.8px}
+.place-line{align-items:baseline}
+#toProfile,#toMap{flex:none}
+#profile{margin-top:18px;padding:24px;scroll-margin-top:12px;--male:#4c94e8;--female:#e761a5}
+#profile small{color:var(--brand);text-transform:uppercase;letter-spacing:1px}
+#profile h2{margin-top:4px;font-size:23px}
+#profile h3{margin-bottom:6px}
+#profile dl,#profile dd{margin:0}
+#profile #facts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 24px}
+#facts div{background:#f1f6f7;border-radius:10px;padding:12px 16px}
+#profile dt{font-size:12px;font-weight:600;color:var(--muted)}
+#profile #facts dd{font-weight:700;font-size:21px;margin-top:5px;letter-spacing:-.5px}
+.profile-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:36px}
+#structure div{display:grid;grid-template-columns:142px 1fr;gap:12px;align-items:baseline;padding:10px 0;font-size:13px;line-height:1.45}
+#structure div+div{border-top:1px solid var(--border)}
+#structure dd{overflow-wrap:anywhere}
+#structure span{display:inline-block;background:#e8f3f0;color:#046453;font-size:11px;font-weight:600;border-radius:4px;padding:1px 5px}
+#ages{display:flex;gap:9px;color:var(--muted);height:178px;margin:24px 6px 58px 0;font-size:12px;font-variant-numeric:tabular-nums}
+.age-axis{display:flex;flex-direction:column;justify-content:space-between;text-align:right;font-size:11px;margin:-6px 0}
+.age-plot{display:flex;flex:1;background:linear-gradient(var(--border),var(--border)) center/100% 1px no-repeat;border-block:1px solid var(--border)}
+.age-plot button{position:relative;display:flex;flex-direction:column-reverse;align-items:center;flex:1 1 0;min-width:0;background:none;border:0;border-radius:4px 4px 0 0;padding:0}
+.age-plot button.highlight{background:#e8f3f0;color:var(--brand)}
+.age-plot i{width:64%;max-width:32px;display:block}
+.age-plot i:first-child,#ageKey span:first-child:before{background:var(--male)}
+.age-plot i:nth-child(2),#ageKey span:last-child:before{background:var(--female);border-radius:4px 4px 0 0}
+.age-plot span{position:absolute;top:calc(100% + 9px);right:50%;transform:rotate(-52deg);transform-origin:right center;white-space:nowrap;font-size:11px;font-weight:500}
+#ageKey{display:flex;justify-content:center;gap:20px;font-size:12px}
+#profile #ageKey span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+#ageDetail{margin-top:12px;padding:9px 10px;background:#f3f7f8;color:var(--ink);border-radius:7px;text-align:center;font-variant-numeric:tabular-nums}
+@media(max-width:930px){
+  .profile-grid{grid-template-columns:1fr;gap:22px}
+}
+@media(max-width:630px){
+  #profile{padding:16px;margin-top:12px}
+  #profile #facts{grid-template-columns:repeat(2,1fr);gap:6px}
+  #profile #facts dd{font-size:18px}
+  #facts div{padding:10px}
+  #structure div{grid-template-columns:108px 1fr;gap:8px}
+  .age-plot span{transform:rotate(-90deg);right:calc(50% - 6px);top:calc(100% + 2px)}
+  #ages{gap:4px;margin-right:0}
+  .place-line{flex-wrap:wrap;gap:0 12px}
+}
 #vote{margin-bottom:15px}
 #vote button{flex:1}
 .summary{background:color-mix(in srgb,var(--party) 6%,white);border-radius:11px;padding:15px 16px}

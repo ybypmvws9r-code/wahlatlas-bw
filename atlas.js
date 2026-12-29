@@ -132,6 +132,100 @@ function render(refit = false) {
   drawResults();
   drawMap(refit);
   if (germany) deDetails();
+  drawProfile();
+}
+
+$("toProfile").onclick = () => {
+  $("profile").focus({preventScroll:true});
+  $("profile").scrollIntoView({block:"start"});
+};
+$("toMap").onclick = () => {
+  $("toProfile").focus({preventScroll:true});
+  $("canvas").scrollIntoView({block:"center"});
+};
+
+function profileRow(parent,label,value,code) {
+  const row = document.createElement("div");
+  const dt = document.createElement("dt"), dd = document.createElement("dd");
+  dt.textContent = label;
+  dd.textContent = value || "Keine Angabe";
+  if (code) {
+    const tag = document.createElement("span");
+    tag.textContent = code;
+    dd.append(" ",tag);
+  }
+  row.append(dt,dd);
+  parent.append(row);
+}
+
+function drawProfile() {
+  const panel = $("profile");
+  panel.hidden = $("toProfile").hidden = !ui.ags;
+  if (!ui.ags || panel.dataset.ags === ui.ags) return;
+  panel.dataset.ags = ui.ags;
+  // BW shares one profile per AGS across the state and federal election views.
+  const town = places[ui.ags], labels = (window.DE || window.ATLAS).classifications;
+  $("profileName").textContent = town.name;
+  const facts = $("facts"), structure = $("structure");
+  facts.replaceChildren();
+  profileRow(facts,"Einwohner",number(town.population));
+  profileRow(facts,"Frauenanteil",pct(100*town.female/town.population));
+  profileRow(facts,"Einwohner/km²",decimal(town.population/town.size));
+  profileRow(facts,"Fläche",number(town.size)+" km²");
+  structure.replaceChildren();
+  const land = germany ? DE.states[ui.ags.slice(0,2)].name : "Baden-Württemberg";
+  profileRow(structure,"Bundesland",land);
+  profileRow(structure,"AGS",ui.ags);
+  for (const [key,label] of [["aav","Arbeitsmarkt · AAV"],["gtu","Gemeindetyp · GTU"],
+                             ["fua","Stadtregion · FUA"],["dug","Besiedlung · DUG"]]) {
+    const code = town.types[key];
+    profileRow(structure,label,labels[key][code],code);
+  }
+  drawAges(town);
+}
+
+function drawAges(town) {
+  const chart = $("ages"), detail = $("ageDetail");
+  chart.replaceChildren();
+  chart.hidden = $("ageKey").hidden = !town.ages;
+  if (!town.ages) {
+    detail.textContent = "Für diese Gemeinde liegt keine passende Altersverteilung vor.";
+    return;
+  }
+  const starts = [0,3,6,10,15,18,20,25,30,35,40,45,50,55,60,65,75];
+  const totals = town.ages.map(([m,w]) => m+w);
+  const peak = Math.max(...totals);
+  const step = 10 ** Math.floor(Math.log10(peak));
+  const ceiling = Math.ceil(peak/step*2)*step/2;
+  const axis = document.createElement("div");
+  axis.className = "age-axis";
+  for (const tick of [ceiling,ceiling/2,0]) {
+    const label = document.createElement("span");
+    label.textContent = number(tick);
+    axis.append(label);
+  }
+  chart.append(axis);
+  const plot = document.createElement("div");
+  plot.className = "age-plot";
+  chart.append(plot);
+  const highlight = button => {
+    plot.querySelector(".highlight")?.classList.remove("highlight");
+    button.classList.add("highlight");
+    detail.textContent = button.getAttribute("aria-label");
+  };
+  town.ages.forEach(([men,women],i) => {
+    const label = i===starts.length-1 ? "75+" : starts[i]+"–"+(starts[i+1]-1);
+    const b = document.createElement("button");
+    b.innerHTML = "<i></i><i></i><span></span>";
+    b.children[0].style.height = 100*men/ceiling+"%";
+    b.children[1].style.height = 100*women/ceiling+"%";
+    b.lastChild.textContent = label;
+    b.setAttribute("aria-label",label+" Jahre · "+number(totals[i])+" Personen ("+
+      pct(100*totals[i]/town.population)+") · Männer: "+number(men)+" · Frauen: "+number(women));
+    b.onpointerenter = b.onfocus = b.onclick = () => highlight(b);
+    plot.append(b);
+  });
+  highlight(plot.children[totals.indexOf(peak)]);
 }
 
 function drawResults() {

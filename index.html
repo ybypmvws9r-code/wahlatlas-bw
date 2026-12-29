@@ -6,9 +6,9 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; connect-src 'none'; style-src 'self' file: 'unsafe-inline'; object-src 'none'; base-uri 'none'">
 <title>Wahlatlas · Baden-Württemberg</title>
-<link rel="stylesheet" href="atlas.css?v=d29a1e732c3646e8">
-<script defer src="data.js?v=b1a4aee787e3956c"></script>
-<script defer src="atlas.js?v=801662abbbc69c03"></script>
+<link rel="stylesheet" href="atlas.css?v=800581607024b9ea">
+<script defer src="data.js?v=6c0b4b8e3e06e791"></script>
+<script defer src="atlas.js?v=10cbe36549da34d9"></script>
 </head>
 <body>
 <header><div class="wrap line">
@@ -44,7 +44,7 @@
 </section>
 <aside class="card results">
 <div class="line"><small id="level"></small><button class="subtle" id="back">Landesansicht</button></div>
-<h2 id="place"></h2>
+<div class="line place-line"><h2 id="place"></h2><button class="subtle" id="toProfile" hidden>Gemeindeprofil ↓</button></div>
 <div id="vote" class="tabs"><button data-type="zweit">Zweitstimme</button><button data-type="erst">Erststimme</button></div>
 <div class="summary" aria-live="polite"><div class="line"><strong id="active"></strong><span id="base"></span></div>
 <div class="line"><b id="score"></b><span id="change"></span></div><p id="count"></p></div>
@@ -54,10 +54,25 @@
 <p class="notice" id="note"></p>
 </aside>
 </div>
+<section id="profile" class="card" hidden tabindex="-1" aria-labelledby="profileName">
+<div class="line profile-head"><div><small>Gemeindeprofil</small><h2 id="profileName"></h2></div>
+<button class="subtle" id="toMap">Zur Karte ↑</button></div>
+<dl id="facts"></dl>
+<div class="profile-grid">
+<div><h3>Altersstruktur</h3>
+<p>Einwohner je Altersgruppe · nicht nur Wahlberechtigte</p>
+<div id="ages" role="group" aria-label="Altersgruppen in Jahren"></div>
+<div id="ageKey"><span>Männer</span><span>Frauen</span></div>
+<p id="ageDetail" aria-live="polite"></p></div>
+<div><h3>Strukturdaten</h3><dl id="structure"></dl></div>
+</div>
+</section>
 <footer>Inoffizielle Auswertung · <span id="boundaries"></span> · <button class="subtle" id="source">Quellen und Datenlücken</button></footer>
 </main>
 <dialog id="method"><form method="dialog"><button aria-label="Schließen">×</button></form>
 <h2>Daten &amp; Methodik</h2>
+<h3>Gemeindeprofil</h3>
+<p>Die Altersstruktur zeigt die gesamte Bevölkerung der Gemeinde, unabhängig vom Wahljahr. Die Altersgruppen sind unterschiedlich breit. Durch Antippen einer Säule erscheinen die genauen Werte. Quelle: Gemeindeverzeichnis und Altersstatistik der Statistischen Ämter des Bundes und der Länder sowie Raumgliederungen 2023 aus den lokalen Datenbeständen. Altersgruppen werden nur bei passenden Summen ausgewiesen.</p>
 <p>Dies ist keine amtliche Veröffentlichung. Eine Prüfung gegen alle endgültigen amtlichen Ergebnisse steht noch aus.</p>
 <h3>Was zeigt die Karte?</h3>
 <p>Die Karte zeigt 70 Landtagswahlkreise (2026) oder 38 Bundestagswahlkreise (2025). Über die Gemeindeauswahl siehst du das gesamte Gemeindeergebnis, auch bei geteilten Städten. Punkte markieren die Lage, keine Gemeindegrenzen.</p>

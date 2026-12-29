@@ -6,11 +6,11 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; connect-src 'none'; style-src 'self' file: 'unsafe-inline'; object-src 'none'; base-uri 'none'">
 <title>Wahlatlas · Deutschland</title>
-<link rel="stylesheet" href="atlas.css?v=d29a1e732c3646e8">
-<link rel="stylesheet" href="deutschland.css?v=ebac3d39d3a31acc">
-<script defer src="de-daten.js?v=5b92698345c2d40d"></script>
-<script defer src="deutschland.js?v=973e519579e020db"></script>
-<script defer src="atlas.js?v=801662abbbc69c03"></script>
+<link rel="stylesheet" href="atlas.css?v=800581607024b9ea">
+<link rel="stylesheet" href="deutschland.css?v=6e662e309120a77d">
+<script defer src="de-daten.js?v=3302c3d44a8f1bd8"></script>
+<script defer src="deutschland.js?v=c43734d9ab47464c"></script>
+<script defer src="atlas.js?v=10cbe36549da34d9"></script>
 </head>
 <body>
 <header><div class="wrap line">
@@ -45,7 +45,7 @@
 </section>
 <aside class="card results">
 <div class="line"><small id="level"></small><button class="subtle" id="back">Landesansicht</button></div>
-<h2 id="place"></h2>
+<div class="line place-line"><h2 id="place"></h2><button class="subtle" id="toProfile" hidden>Gemeindeprofil ↓</button></div>
 <div id="vote" class="tabs"><button data-type="zweit">Zweitstimme</button><button data-type="erst">Erststimme</button></div>
 <div id="basis" hidden></div>
 <div class="summary" aria-live="polite"><div class="line"><strong id="active"></strong><span id="base"></span></div>
@@ -55,9 +55,21 @@
 <div id="bars"></div><button id="more" class="subtle"></button>
 <h3 id="history"></h3><div id="trend"></div>
 <p class="notice" id="note"></p>
-<section id="profile" hidden><h3>Gemeindeprofil</h3><p id="facts"></p><p id="structure"></p><div id="ages"></div></section>
 </aside>
 </div>
+<section id="profile" class="card" hidden tabindex="-1" aria-labelledby="profileName">
+<div class="line profile-head"><div><small>Gemeindeprofil</small><h2 id="profileName"></h2></div>
+<button class="subtle" id="toMap">Zur Karte ↑</button></div>
+<dl id="facts"></dl>
+<div class="profile-grid">
+<div><h3>Altersstruktur</h3>
+<p>Einwohner je Altersgruppe · nicht nur Wahlberechtigte</p>
+<div id="ages" role="group" aria-label="Altersgruppen in Jahren"></div>
+<div id="ageKey"><span>Männer</span><span>Frauen</span></div>
+<p id="ageDetail" aria-live="polite"></p></div>
+<div><h3>Strukturdaten</h3><dl id="structure"></dl></div>
+</div>
+</section>
 <section class="card comparison">
 <div class="line"><h2 id="tabletitle">Wahlkreisvergleich</h2><button id="all" class="subtle">Alle Bundesländer</button></div>
 <p>Spaltenkopf zum Sortieren wählen, Wahlkreis für Details öffnen. Abstand = Rückstand auf Platz 1 in Prozentpunkten (PP).</p>
@@ -69,6 +81,8 @@
 </main>
 <dialog id="method"><form method="dialog"><button aria-label="Schließen">×</button></form>
 <h2>Daten &amp; Methodik</h2>
+<h3>Gemeindeprofil</h3>
+<p>Die Altersstruktur zeigt die gesamte Bevölkerung der Gemeinde, unabhängig vom Wahljahr. Die Altersgruppen sind unterschiedlich breit. Durch Antippen einer Säule erscheinen die genauen Werte. Quelle: Gemeindeverzeichnis und Altersstatistik der Statistischen Ämter des Bundes und der Länder sowie Raumgliederungen 2023 aus den lokalen Datenbeständen. Altersgruppen werden nur bei passenden Summen ausgewiesen.</p>
 <p>Die Karte zeigt den Anteil an den jeweils gültigen Stimmen oder die Differenz zum anderen Wahljahr in Prozentpunkten. Die Skala passt sich der Auswahl an. Grau bedeutet: nicht angetreten, kein eigenständiges Ergebnis oder kein Vergleich möglich. „Übrige“ ist eine Sammelgruppe, keine einzelne Partei.</p>
 <h3>Wahlkreise und Summen</h3>
 <p>Bund, Länder und Wahlkreise: endgültiges Ergebnis der Bundeswahlleiterin,
@@ -78,7 +92,6 @@
 <p>Veränderung, Differenzen und Zeitverlauf vergleichen nur dieselbe Stimmenart und dieselbe Grundlage. Liegt nur in einem Jahr ein Gesamtergebnis vor, vergleichen wir in beiden Jahren ausschließlich Urnenstimmen. Fehlt eine passende Grundlage, entfällt der Vergleich. Wahlkreis-, Landes- und Bundesergebnisse enthalten immer auch die Briefwahl.</p>
 <p>Die Punkte markieren Gemeindemittelpunkte, keine Grenzen oder Wahllokale. Die Größe richtet sich nach der Bevölkerung. Ergebnisse aus Wahlbezirken nach amtlichem Gemeindeschlüssel (AGS), ohne Rückrechnung von Gebietsänderungen. Bei geteilten Städten gilt das Ergebnis für die gesamte Stadt. Gemeinsame Auszählungen werden nicht auf Gemeinden verteilt. Diese Stimmen sind in den übergeordneten Ergebnissen enthalten.</p>
 <p id="completeness"></p>
-<p>Gemeindeverzeichnis, Altersgruppen und Raumgliederungen: Statistische Ämter des Bundes und der Länder, lokale Datenbestände. Die Altersverteilung beschreibt die Bevölkerung, nicht die Wählenden. Nur vollständige Altersgruppen mit passender Gesamtsumme werden ausgewiesen.</p>
 <h3>Quellen</h3>
 <p>© Die Bundeswahlleiterin, Wiesbaden 2025, Wahlbezirke <a href="https://www.bundeswahlleiterin.de/bundestagswahlen/2021/ergebnisse/opendata.html">2021</a> und 2025. Wahlkreiszuordnung: © Die Bundeswahlleiterin, Statistische Ämter des Bundes und der Länder, Wiesbaden 2024. <a href="https://www.govdata.de/dl-de/by-2-0">Datenlizenz Deutschland – Namensnennung 2.0</a>. Aggregation und Darstellung: Wahlatlas.</p>
 <p>Wahlkreiskarte für die Wahl zum 21. Deutschen Bundestag, © Die Bundeswahlleiterin, Statistisches Bundesamt, Wiesbaden 2024. Grundlage der Geoinformationen © GeoBasis-DE / BKG 2024.</p>

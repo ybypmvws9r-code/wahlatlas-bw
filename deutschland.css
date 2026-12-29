@@ -13,12 +13,6 @@
 .basis-key:before{content:"";width:10px;height:10px;background:#a0c9bd;border:1px solid #425960;border-radius:50%}
 .basis-key.urn:before{border-radius:1px;transform:rotate(45deg);width:9px;height:9px}
 #legend:has(.basis-key) .hatch{background:#a4b1b8;border-radius:50%;width:11px;height:11px}
-#profile{margin-top:16px;border-top:1px solid var(--border);padding-top:16px}
-#profile p{margin:6px 0}
-#ages{font-size:12px;color:var(--muted)}
-#ages div{display:grid;grid-template-columns:78px 1fr auto;align-items:center;margin-top:8px}
-#ages i{height:9px;border-radius:3px;background:#4f9a91}
-#ages b{font-variant-numeric:tabular-nums}
 .comparison{margin-top:18px;padding:20px}
 .comparison p{margin:8px 0 15px}
 .scroll{overflow:auto;max-height:560px;border:1px solid var(--border);border-radius:10px}
