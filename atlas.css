@@ -23,6 +23,20 @@ header .line:has(.atlas-nav){height:auto;flex-wrap:wrap;padding:9px 0}
 }
 .subtle{background:none;border:none;color:var(--brand);font-size:13px;padding:0}
 header button{margin-left:auto}
+#info{margin-left:0}
+#install{border:1px solid var(--border);padding:0 12px}
+#appHelp h2{padding-right:44px}
+#offlineStatus{color:var(--brand);background:#e8f4ef;padding:10px;border-radius:8px}
+#here{pointer-events:none}
+#locate{position:absolute;top:15px;right:15px;display:flex;align-items:center;gap:7px;color:var(--brand);font-size:13px;box-shadow:0 1px 5px #15354312}
+#locationBox{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:4px 5px 4px 14px;font-size:13px;line-height:1.45;width:max-content;max-width:94%;background:white;border:1px solid var(--border);border-radius:11px;box-shadow:0 2px 9px #11293924}
+#clearLocation{border:none;min-width:36px;font-size:19px;padding:0}
+@media(max-width:760px){
+  #info span{display:none}
+  #info{font-size:19px}
+  #locate{top:8px;right:8px}
+  #install{padding:0 7px;font-size:12px}
+}
 .intro{margin:24px 0 18px}
 h1{font-size:clamp(26px,3vw,34px);letter-spacing:-1.3px}
 h2{font-size:20px;letter-spacing:-.55px}

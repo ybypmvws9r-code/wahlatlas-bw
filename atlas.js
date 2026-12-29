@@ -104,6 +104,7 @@ function options(id, values, active) {
   $(id).value = active;
 }
 function render(refit = false) {
+  if (refit) clearLocation();
   if (!years.includes(ui.compare) || ui.compare === ui.year) ui.compare = years[years.indexOf(ui.year)-1] ?? years[1];
   const params = new URLSearchParams({jahr:ui.year, vergleich:ui.compare, partei:part()[0]});
   if (federal) params.set("wahl","btw");
@@ -365,6 +366,7 @@ function view() {
   $("map").classList.toggle("zoomed",zoom>1);
   $("minus").disabled = zoom<=1;
   $("plus").disabled = zoom>=maxZoom;
+  drawLocation();
   if (germany) return deView();
   $("labels").replaceChildren();
   $("places").replaceChildren();
@@ -458,5 +460,6 @@ else {
   $("btw").onclick=()=>chooseElection(true);
 }
 options("party", parties.map((p,i)=>[i,p[1]]),0);
+setupApp();
 window.addEventListener("hashchange",restore);
 restore();

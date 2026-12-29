@@ -4,19 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; connect-src 'none'; style-src 'self' file: 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; style-src 'self' file: 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+<meta name="theme-color" content="#006956">
+<meta name="apple-mobile-web-app-title" content="Wahlatlas">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
 <title>Wahlatlas · Deutschland</title>
-<link rel="stylesheet" href="atlas.css?v=800581607024b9ea">
+<link rel="stylesheet" href="atlas.css?v=1a1602247ef692f8">
 <link rel="stylesheet" href="deutschland.css?v=6e662e309120a77d">
 <script defer src="de-daten.js?v=3302c3d44a8f1bd8"></script>
 <script defer src="deutschland.js?v=c43734d9ab47464c"></script>
-<script defer src="atlas.js?v=10cbe36549da34d9"></script>
+<script defer src="app.js?v=9e904a30aa08a726"></script>
+<script defer src="atlas.js?v=af98001bd5332f6d"></script>
 </head>
 <body>
 <header><div class="wrap line">
 <svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><path fill="#008464" d="M1 7 11 3v26L1 33z"/><path fill="#77cfa6" d="m13 3 10 5v25l-10-4z"/><path fill="#005745" d="m25 8 10-5v25l-10 5z"/></svg>
 <strong>Wahlatlas</strong><nav class="atlas-nav" aria-label="Region"><a href="index.html">Baden-Württemberg</a><a href="deutschland.html" aria-current="page">Deutschland</a></nav>
-<button id="info" class="subtle">ⓘ &nbsp; Daten &amp; Methodik</button>
+<button id="install" class="subtle">App installieren</button>
+<button id="info" class="subtle" aria-label="Daten und Methodik">ⓘ <span>Daten &amp; Methodik</span></button>
 </div></header>
 <main class="wrap">
 <div class="line intro">
@@ -38,8 +45,11 @@
 <div class="canvas" id="canvas">
 <svg id="map" viewBox="0 0 620 710" aria-label="Interaktive Wahlkreiskarte Deutschland" role="group">
 <defs><pattern id="na" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#e1e6e9"/><path d="M0 6L6 0" stroke="#b6c0c6"/></pattern></defs>
-<g id="regions"></g><g id="dots"></g><g id="labels" aria-hidden="true"></g><g id="places"></g></svg>
+<g id="regions"></g><g id="dots"></g><g id="labels" aria-hidden="true"></g><g id="places"></g><g id="here" aria-hidden="true"></g></svg>
 <div class="zoom"><button id="plus" aria-label="Vergrößern">+</button><button id="minus" aria-label="Verkleinern">−</button><button id="fit" aria-label="Ganzes Land anzeigen" title="Landesansicht">⛶</button></div>
+<button id="locate" title="Standort einmalig abfragen und auf der Karte anzeigen">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 0v5m0 14v5M0 12h5m14 0h5"/></svg>Mein Standort</button>
+<div id="locationBox" hidden><span id="locationStatus" role="status"></span><button id="clearLocation" aria-label="Standort ausblenden">×</button></div>
 <div id="tip" hidden></div></div>
 <div id="legend"></div>
 </section>
@@ -79,6 +89,18 @@
 </div></section>
 <footer>Inoffizielle Auswertung · <span id="boundaries"></span> · © Die Bundeswahlleiterin, Statistische Ämter des Bundes und der Länder · GeoBasis-DE / BKG 2024 · <button class="subtle" id="source">Quellen und Datenlücken</button></footer>
 </main>
+<dialog id="appHelp" aria-labelledby="appHeading">
+<form method="dialog"><button aria-label="Schließen">×</button></form>
+<h2 id="appHeading">Wahlatlas als App</h2>
+<p id="offlineStatus" role="status">Offline-Karten werden vorbereitet …</p>
+<p id="onlineLink" hidden>Zum Installieren bitte den <a href="https://ybypmvws9r-code.github.io/wahlatlas-bw/deutschland.html">öffentlichen Wahlatlas</a> öffnen.</p>
+<h3>iPhone und iPad</h3>
+<p>In Safari „Teilen“ und „Zum Home-Bildschirm“ wählen. Falls angeboten, „Als Web-App öffnen“ aktivieren und mit „Hinzufügen“ bestätigen.</p>
+<h3>Android und Computer</h3>
+<p>Im Browsermenü „App installieren“ oder „Zum Startbildschirm hinzufügen“ wählen. In Safari auf dem Mac: „Ablage“ → „Zum Dock hinzufügen“.</p>
+<h3>Mein Standort</h3>
+<p>Der Standort wird nur auf Knopfdruck abgefragt und lokal auf der Karte markiert. Der Wahlatlas überträgt oder speichert keine GPS-Koordinaten. Die Gemeinde ist eine Näherung anhand der Gemeindemittelpunkte. Wie bei der manuellen Auswahl stehen Wahlkreis und Gemeindeschlüssel im Link.</p>
+</dialog>
 <dialog id="method"><form method="dialog"><button aria-label="Schließen">×</button></form>
 <h2>Daten &amp; Methodik</h2>
 <h3>Gemeindeprofil</h3>
