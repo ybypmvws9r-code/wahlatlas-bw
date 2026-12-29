@@ -1,0 +1,51 @@
+#chartView .filters{grid-template-columns:1.55fr 1fr 1.3fr auto}
+#townLabel{grid-column:span 2}
+#saveChart{height:41px;color:white;background:var(--brand);border:none;font-size:14px}
+#chartHead{padding:20px 24px 16px}
+#chartHead p,#chartDetails p{margin-top:5px}
+#chartHead button{font-size:13px}
+#chartLayout{display:grid;grid-template-columns:minmax(0,1fr) 274px;border-top:1px solid var(--border)}
+#chartMain{min-width:0;padding:14px 18px}
+#chartKey{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 7px 8px}
+#chartKey>*{display:inline-flex;align-items:center;font-size:13px;font-weight:600;min-height:31px;padding:0 9px}
+#chartKey button[aria-pressed=false]{opacity:.55;text-decoration:line-through}
+#chartKey i,#chartDetails .line[style] span:before{display:inline-block;width:10px;height:10px;background:var(--series);border-radius:50%;margin-right:7px;content:""}
+#chartScroll{overflow-x:auto}
+#chartSvg{display:block;cursor:crosshair;font-variant-numeric:tabular-nums}
+#chartSvg:focus-visible{outline-offset:-3px}
+#chartSvg circle:hover{opacity:1;stroke:#0c3341;stroke-width:1.5px}
+#chartHint{font-size:12px;padding:2px 6px}
+#chartDetails{padding:25px 22px;background:#f6faf9;border-left:1px solid var(--border)}
+#chartDetails small{color:var(--brand);letter-spacing:.7px;text-transform:uppercase;margin-bottom:6px}
+#chartDetails p{margin-bottom:16px}
+#chartDetails .line{font-size:14px;padding:11px 0;border-top:1px solid var(--border);font-variant-numeric:tabular-nums}
+#chartDetails b{font-size:16px}
+#chartTable details{border-top:1px solid var(--border);overflow:auto;padding:15px 24px}
+#chartTable summary{cursor:pointer;font-weight:600;color:var(--brand);padding:4px 0;position:sticky;left:0}
+#chartTable table{border-collapse:collapse;font-size:13px;width:100%;margin-top:12px}
+#chartTable th,#chartTable td{padding:10px;border-bottom:1px solid var(--border);text-align:left}
+#chartTable tr:hover{background:#edf7f3}
+#chartTable td:nth-last-child(-n+3),#chartTable th:nth-last-child(-n+3){text-align:right;white-space:nowrap}
+#chartTable td:not(:nth-child(2)){white-space:nowrap;font-variant-numeric:tabular-nums}
+#chartCard.wide #chartLayout{display:block}
+#chartCard.wide #chartDetails{display:flex;align-items:center;flex-wrap:wrap;gap:14px;padding:14px 24px;border:0}
+#chartCard.wide #chartDetails>*{border:0;margin:0;padding:0;font-size:13px}
+#chartCard.wide #chartDetails .line{gap:4px}
+@media(max-width:980px){
+  #chartView .filters{grid-template-columns:1fr 1fr}
+  #chartView .filters label:nth-child(2){grid-column:auto;grid-row:auto}
+  #townLabel{grid-column:auto}
+  #chartLayout{display:block}
+  #chartDetails{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:15px;border:0}
+  #chartDetails>*{margin:0!important}
+  #chartDetails .line{gap:5px;padding:0;border:0}
+}
+@media(max-width:760px){
+  #chartView .filters label:first-child,#chartView #saveChart{grid-column:1/-1}
+  #chartTab{grid-column:1/-1;grid-row:2}
+  #chartHead{flex-wrap:wrap;padding:16px}
+  #chartMain{padding:10px 6px}
+  #chartKey{gap:3px}
+  #chartKey>*{padding:0 5px}
+  #chartTable details{padding:12px}
+}

@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "Wählerpotenziale · Demo",
+  "short_name": "Wählerpotenziale",
+  "lang": "de",
+  "description": "Wahlanalysen und Touren mit fiktiven Daten auf diesem Gerät",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f6f7",
+  "theme_color": "#006956",
+  "icons": [
+    {"src":"./demo-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"./demo-512.png","sizes":"512x512","type":"image/png"},
+    {"src":"./demo-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ],
+  "shortcuts": [
+    {"name":"Cockpit","url":"./#cockpit=7,8,9"},
+    {"name":"Umfragen","url":"./#diagramm=polls"}
+  ]
+}

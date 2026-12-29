@@ -1,0 +1,64 @@
+.demoBar{display:flex;align-items:center;justify-content:center;gap:14px;background:#fff2d6;color:#644810;font-size:13px;padding-top:env(safe-area-inset-top)}
+.demoBar button{background:transparent;color:inherit;text-decoration:underline;border:0;min-height:44px;padding:0 6px}
+#nativeInstall{margin-top:16px;background:var(--brand);color:white;float:none}
+.filterButton,.jump,.intro nav svg,.intro nav small{display:none}
+.checkTarget{display:grid;place-items:center}
+@media screen and (pointer:coarse),screen and (max-width:760px){
+  .checkTarget{width:44px;min-height:48px;flex-shrink:0}
+  .checkTarget input{height:24px;width:24px;margin:0}
+  .zoom button,#only,#chartKey button,#rChoices label,#rTable button,.tabs button,
+  .filters button,#rSelection button,#rChooser button,dialog button,.actions button,
+  #chartWide,#rDownload,#wkFit,#wkBack,#rFit{min-height:44px}
+  .zoom button{width:44px}
+  .filters select,#rSearch,#rFind,#teamFilter{font-size:16px;min-height:44px}
+  .stop button{min-width:0;overflow-wrap:anywhere}
+  body{padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
+  body:not(.demo){padding-top:env(safe-area-inset-top)}
+  #rTable,#chartScroll{overscroll-behavior-x:contain}
+}
+@media screen and (max-width:760px){
+  html{scroll-padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+  body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  .intro{flex-direction:row;align-items:center;gap:6px;margin:12px 0}
+  .intro h1{font-size:22px}
+  #saved{font-size:11px;padding:6px 8px;align-self:center}
+  #info{font-size:14px;margin-left:auto;min-height:44px}
+  .intro nav.tabs{
+    position:fixed;inset:auto 0 0;z-index:20;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+    background:white;border-top:1px solid var(--border);border-radius:0;box-shadow:0 -4px 14px #122a380b;
+    padding:6px max(5px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left))
+  }
+  .intro nav #chartTab{grid-column:auto;grid-row:auto}
+  .intro nav.tabs button{display:grid;place-items:center;gap:3px;padding:6px 0;min-width:0;min-height:54px}
+  .intro nav svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .intro nav span{display:none}
+  .intro nav small{display:block;text-transform:none;color:inherit;font-size:clamp(10px,2.95vw,12px);font-weight:600;line-height:1.2;letter-spacing:0}
+  .filterButton,.jump{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    min-height:46px;color:var(--brand);font-size:14px;border-radius:12px;margin-bottom:10px;width:100%}
+  .filterButton:after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+  .filterButton[aria-expanded=true]:after{transform:translateY(2px) rotate(225deg)}
+  .filterButton[aria-expanded=false] ~ .filters{display:none}
+  #planViewToggle,#toList{width:calc(50% - 4px);padding:0 4px}
+  #toList{margin-left:8px;background:var(--brand);color:white}
+  #toMap{margin:10px 0 0}
+  .map,.results{scroll-margin-top:8px}
+  #planView .maphead{flex-wrap:wrap;padding:14px}
+  #planView .canvas{min-height:clamp(300px,43svh,440px)}
+  #planView .filters label:nth-child(2){grid-column:1/-1}
+  #list{max-height:none;overflow:visible}
+  .stop{padding:0 2px}
+  .stop button{min-height:52px;gap:7px}
+  #legend,.wkLegend{flex-wrap:wrap}
+  #rTable th,#rTable td{padding:4px 9px}
+  #rDashboard .maphead,#chartHead{flex-wrap:wrap}
+  #rChoices label{font-size:16px}
+  #rStats div{min-width:0;padding:10px}
+  #rStats strong{font-size:17px}
+}
+@media print{.demoBar button{display:none}}
+@media screen and (max-width:389px){
+  #chartView .filters,#wkView .filters,#reportView .filters,#planView .filters{grid-template-columns:minmax(0,1fr)}
+  #planView .filters label:nth-child(2){grid-row:auto}
+}
+#appHelp form button{min-width:44px;min-height:44px}
+#appHelp h2{min-height:44px}

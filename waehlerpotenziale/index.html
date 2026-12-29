@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wählerpotenziale · Fiktive Daten</title>
+<link rel="stylesheet" href="./atlas.css">
+<link rel="stylesheet" href="./plan.css">
+<link rel="stylesheet" href="./reports.css">
+<link rel="stylesheet" href="./charts.css">
+<link rel="stylesheet" href="./mobile.css">
+<script defer src="./mobile.js"></script>
+<script defer src="./charts.js"></script>
+<script defer src="./testdaten.js"></script>
+<script defer src="./reports.js"></script>
+<script defer src="./wk.js"></script>
+<script defer src="./plan.js"></script>
+
+<link rel="manifest" href="./demo.webmanifest">
+<link rel="apple-touch-icon" href="./demo-180.png">
+<link rel="icon" href="./demo-192.png">
+<meta name="theme-color" content="#006956">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Wählerpotenziale">
+<script defer src="./install.js"></script>
+</head>
+<body class="demo">
+<div class="demoBar"><strong>DEMO · Fiktive Daten</strong>
+<button id="installInfo" aria-haspopup="dialog">App installieren</button></div>
+<header><div class="wrap line">
+<svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><path fill="#008464" d="M1 7 11 3v26L1 33z"/><path fill="#77cfa6" d="m13 3 10 5v25l-10-4z"/><path fill="#005745" d="m25 8 10-5v25l-10 5z"/></svg>
+<strong>Wahlatlas</strong><span class="region">Baden-Württemberg</span>
+<button id="info" class="subtle">ⓘ &nbsp; Daten &amp; Hinweise</button>
+</div></header>
+<main class="wrap">
+<div class="line intro"><h1>Wählerpotenziale</h1>
+<nav class="tabs" aria-label="Ansicht">
+<button id="cockpitTab" aria-pressed="false">Cockpit</button>
+<button id="dashboardTab" aria-pressed="false">Dashboard</button>
+<button id="chartTab" aria-pressed="false">Diagramme &amp; Umfragen</button>
+<button id="wkTab" aria-pressed="false">WK-Übersicht</button>
+<button id="planTab" aria-pressed="true">Einzeltour</button></nav>
+<span id="saved" role="status">Nur lokal · Dieser Browser</span></div>
+<div role="alert" id="error" hidden></div>
+<section id="chartView" hidden>
+<div class="filters">
+<label>Diagramm · Baden-Württemberg<select id="chartChoice">
+<option value="polls">Umfragen zur Landtagswahl</option>
+<optgroup label="Bundestagswahl 2025 · GRÜNE">
+<option value="size">Gemeindegröße</option>
+<option value="gtu">Gemeindetyp (GTU)</option>
+<option value="aav">Arbeitsagentur-Verbund (AAV)</option>
+<option value="rss">Raumstruktur (RSS)</option>
+</optgroup></select></label>
+<label id="periodLabel">Zeitraum<select id="pollPeriod">
+<option value="2011">Alle Jahre</option><option value="2021">Ab 2021</option>
+<option value="2025">Ab 2025</option><option value="2026">Nur 2026</option>
+</select></label>
+<label id="instituteLabel">Institut<select id="pollInstitute"></select></label>
+<label id="townLabel" hidden>Gemeinde im Diagramm markieren<select id="chartTown"></select></label>
+<button id="saveChart">SVG exportieren</button>
+</div>
+<div class="card" id="chartCard" hidden>
+<div class="line" id="chartHead"><div><h2 id="chartTitle"></h2><p id="chartSub"></p></div>
+<button id="chartWide" aria-pressed="false">Großansicht</button></div>
+<div id="chartLayout">
+<div id="chartMain">
+<div id="chartKey"></div>
+<div id="chartScroll"><svg id="chartSvg" role="img"></svg></div>
+<p id="chartHint"></p>
+</div>
+<aside id="chartDetails"></aside>
+</div>
+<div id="chartTable"></div>
+</div>
+<p class="notice" id="chartSource"></p>
+</section>
+<section id="reportView" hidden>
+<div class="filters">
+<div id="rPicker"><small>Landtagswahl 2026</small><button id="rWK" aria-haspopup="dialog" disabled>Wahlkreise wählen</button></div>
+<label>Gemeinde<select id="rTown"></select></label>
+<label>Ebene<select id="rLevel"><option value="points">Wahlstandorte</option><option value="towns">Gemeinden</option></select></label>
+<label>Kategorie<select id="rCategory"></select></label>
+<label>Suche<input type="search" id="rSearch" placeholder="Ort oder Wahllokal"></label>
+<button id="rReset" title="Filter zurücksetzen" aria-label="Filter zurücksetzen">↺</button>
+</div>
+<div id="rSelection"></div>
+<p id="rLoading" role="status" hidden>Wahlkreise werden geladen …</p>
+<p id="rCoverage" hidden></p>
+<div id="rStats"></div>
+<div class="grid" id="rCockpit">
+<section class="card map">
+<div class="line maphead"><div><h2 id="rTitle"></h2><p id="rSubtitle"></p></div><button id="rFit">Gesamtauswahl</button></div>
+<div class="canvas">
+<canvas id="rStreets" aria-hidden="true"></canvas>
+<svg id="rMap" aria-label="LTW 2026 · Gewählte Wahlkreise. Auswahl auch im Dashboard möglich."></svg>
+<span id="rCredit" hidden>© OpenStreetMap-Mitwirkende · ODbL</span>
+<span id="rStreetStatus" role="status" hidden></span>
+<div class="zoom"><button id="rPlus" aria-label="Karte vergrößern">+</button><button id="rMinus" aria-label="Karte verkleinern">−</button></div>
+<div id="rTip" hidden></div>
+</div>
+<div class="wkLegend" id="rLegend"></div>
+</section>
+<aside class="card results" id="rDetail"></aside>
+</div>
+<section class="card" id="rDashboard" hidden>
+<div class="line maphead"><div><h2 id="rTableTitle"></h2><p>Für Details auf den Namen klicken. Über die Spaltenköpfe sortieren.</p></div>
+<button id="rDownload">CSV exportieren</button></div>
+<div id="rTable"><table><thead></thead><tbody></tbody></table></div>
+<div id="rPages" hidden><button id="rPrev">Zurück</button><span id="rRange"></span><button id="rNext">Weiter</button></div>
+</section>
+<p class="notice">LTW 2026 · Ein Standort kann mehrere Bezirke enthalten, auch Urne und Brief zusammen. Beteiligung nur für vollständige Gemeinden. Frühere Wahlen und Strukturdaten unter „Gemeinden“.</p>
+<p class="notice localOnly">© Statistisches Landesamt Baden-Württemberg, Fellbach 2025 · Wahlkreiskarte zur Landtagswahl 2026 · LGL (www.lgl-bw.de), Stadt Freiburg, Stadt Karlsruhe, Stadt Mannheim, Landeshauptstadt Stuttgart</p>
+</section>
+<section id="wkView" hidden>
+<div class="filters">
+<label>Bundestagswahlkreis 2025<select id="wk"></select></label>
+<label>Gemeinde<select id="wkTown"></select></label>
+<label>Anzeige<select id="status"><option value="">Alle Gemeinden</option><option value="planned">Mit Tourdaten</option><option value="pending">Offene Touren</option><option value="done">Erledigte Touren</option><option value="missing">Ohne Tourdaten</option></select></label>
+</div>
+<div class="grid">
+<section class="card map">
+<div class="line maphead"><div><h2 id="wkTitle">Wahlkreis</h2><p id="wkDetails"></p></div><button id="wkFit">Ganzer WK</button></div>
+<div class="canvas">
+<svg id="wkMap" aria-label="Wahlkreisgrenze mit Gemeinden und Tourstandorten"></svg>
+<div class="zoom"><button id="wkPlus" aria-label="WK vergrößern">+</button><button id="wkMinus" aria-label="WK verkleinern">−</button></div>
+<span id="wkTip" hidden></span>
+</div>
+<div class="wkLegend"><span><i></i>Ohne Tourdaten</span><span><i class="pending"></i>Offen</span><span><i class="active"></i>In Arbeit</span><span><i class="complete"></i>Erledigt</span></div>
+</section>
+<aside class="card results">
+<small>Gesamter Wahlkreis</small>
+<div class="summary"><div class="line"><strong id="wkProgress"></strong><b id="wkPercent"></b></div>
+<progress id="wkBar" max="1" value="0"></progress><p id="wkStats"></p></div>
+<div class="line section"><h3 id="wkHeading">Gemeinden</h3><button id="wkBack" class="subtle">Alle Gemeinden</button></div>
+<div id="wkRows"></div>
+<p class="notice">Graue Punkte stehen für Gemeinden ohne Tourdaten. Farbige Punkte zeigen Startorte. Eine Zahl fasst mehrere Touren zusammen.</p>
+</aside>
+</div>
+<p class="notice localOnly">© Der Bundeswahlleiter, Statistisches Bundesamt, Wiesbaden 2024, Wahlkreiskarte für die Wahl zum 21. Deutschen Bundestag · Grundlage der Geoinformationen © Geobasis-DE / BKG 2024 (Auszug: Statistisches Landesamt Baden-Württemberg, Fellbach 2024)</p>
+</section>
+<section id="planView" hidden>
+<div class="filters">
+<label>Gemeinde<select id="city"></select></label>
+<label>Wahlbezirk<select id="district"></select></label>
+<label>Team für die Tour<select id="team"></select></label>
+<button id="all">Gemeindetouren</button>
+</div>
+<div class="grid">
+<section class="card map">
+<div class="line maphead"><div><h2 id="title">Tourenkarte</h2><p id="details"></p></div>
+<div class="tabs"><button id="tour" aria-pressed="true">Tour</button><button id="roads" aria-pressed="false">Straßen</button></div></div>
+<div class="canvas">
+<canvas id="chart" aria-label="Tour mit nummerierten Straßenstopps. Auswahl auch über die Straßenliste möglich."></canvas>
+<div class="zoom"><button id="plus" aria-label="Vergrößern">+</button><button id="minus" aria-label="Verkleinern">−</button><button id="fit" aria-label="Gesamte Tour" title="Gesamte Tour">⛶</button></div>
+<div id="tip" hidden></div>
+<span id="credit">© OpenStreetMap-Mitwirkende · ODbL</span>
+</div>
+<div id="legend"><span><i class="start"></i>Start &amp; Ziel</span><span><i class="open"></i>Offen</span><span><i class="done"></i>Erledigt</span><span id="routeKey">Fußweg</span></div>
+</section>
+<aside class="card results">
+<div class="line"><small id="districtLabel">Tour</small><span id="badge">Offen</span></div>
+<h2 id="place"></h2>
+<p id="address"></p>
+<div class="summary"><div class="line"><strong id="progress"></strong><b id="percent"></b></div>
+<progress id="bar" max="1" value="0"></progress></div>
+<div class="line section"><h3>Straßenfolge</h3><button id="only" aria-pressed="false" class="subtle">Nur offene</button></div>
+<div id="list"></div>
+<p id="return"></p>
+<p id="missing"></p>
+<div class="actions"><button id="csv">CSV exportieren</button><button id="print">Tour drucken</button></div>
+</aside>
+</div>
+</section>
+<footer><a href="../deutschland.html#jahr=2025&amp;vergleich=2021&amp;partei=gruene&amp;wahl=btw">Echte Wahlergebnisse im Wahlatlas</a> · Fiktive Testdaten · Auswertung LTW 2026 · Touren BTW 2025 · Keine Synchronisierung mit anderen Geräten</footer>
+</main>
+<dialog id="rChooser" aria-labelledby="rChooserTitle">
+<h2 id="rChooserTitle">Landtagswahlkreise auswählen</h2>
+<p>Einzeln oder kombiniert · Landtagswahl 2026</p>
+<input type="search" id="rFind" placeholder="Nummer oder Wahlkreisname" aria-label="Wahlkreise suchen" autofocus>
+<div id="rShortcuts"><button id="rAll">Alle 70</button><button id="rClear">Auswahl leeren</button><button id="rES">Esslingen · 7, 8, 9</button></div>
+<div id="rChoices"></div>
+<p id="rNoMatch" hidden>Kein passender Wahlkreis.</p>
+<div class="line"><strong id="rCount" role="status"></strong><button id="rCancel">Abbrechen</button><button id="rApply">Übernehmen</button></div>
+</dialog>
+<dialog id="overview">
+<form method="dialog"><button aria-label="Schließen">×</button></form>
+<h2 id="townTitle"></h2><p id="totals"></p>
+<label>Team filtern<select id="teamFilter"></select></label><div id="rows"></div>
+</dialog>
+<dialog id="help">
+<form method="dialog"><button aria-label="Schließen">×</button></form>
+<h2>Daten &amp; Hinweise</h2>
+<div class="demoOnly">
+<p><a href="../deutschland.html#jahr=2025&amp;vergleich=2021&amp;partei=gruene&amp;wahl=btw">Zum Wahlatlas mit echten Bundestagswahlergebnissen 2025 und 2021</a></p><h3>Wählerpotenziale einordnen</h3>
+<p>Die Standortkategorien vergleichen fiktive Zweitstimmenanteile mit der Auswahl und dem Landeswert. Sie beschreiben vergangene Ergebnisse. Wie viele zusätzliche Stimmen erreichbar sind, lässt sich daraus allein nicht bestimmen.</p>
+<h3>Fiktive Testdaten</h3>
+<p>Wahlkreise 7 bis 9, Grenzen, Gemeinden, Ergebnisse und Institute sind erfunden. Es gibt keine Live-Abfragen. Die Diagramme verwenden eine eigene Stichprobe. Gruppenmittel zählen jede Gemeinde gleich, der Landeswert gewichtet nach gültigen Stimmen.</p>
+<p>Im Wahlkreis 8 teilen zwei Gemeinden ein Briefzentrum. Ihre Gemeindeansicht umfasst nur Urnenstimmen. Die gemeinsamen Briefstimmen erscheinen ausschließlich bei den Wahlstandorten.</p>
+<p>Die Einzeltouren in WK 999 verwenden ein erfundenes Wegenetz. Die Karte dient nur zum Testen.</p>
+</div>
+<div class="localOnly">
+<h3>Diagramme &amp; Umfragen</h3>
+<p>Die Diagramme gelten für ganz Baden-Württemberg. Die Filter aus dem Cockpit gelten hier nicht. Der laufende lokale Server prüft wahlrecht.de alle sechs Stunden auf neue Umfragen. Bei Fehlern bleibt der letzte Stand verfügbar. Fehlende Angaben sind keine Nullwerte.</p>
+<p>Die vier Punktdiagramme zeigen GRÜNE-Zweitstimmen der Bundestagswahl 2025. Der Mittelwert einer Gruppe gewichtet jede Gemeinde gleich. Für den Landeswert zählen dagegen alle gültigen Zweitstimmen. Die Markierung der Bundestagswahlkreise 261 und 262 stammt aus dem ursprünglichen Export.</p>
+</div>
+<h3>Mit Cockpit und Dashboard arbeiten</h3>
+<p>Beide Ansichten teilen die Wahlkreisauswahl und Filter. Die Auswahl wird in der Adresse und lokal im Browser gespeichert. Sie gilt für die Landtagswahl 2026, nicht für die Touren der Bundestagswahl 2025. Bezirke am selben Standort werden innerhalb ihrer Gemeinde und ihres Wahlkreises zusammengefasst.</p>
+<p>Δ Ø vergleicht mit dem nach gültigen Zweitstimmen gewichteten Mittel der ausgewählten Wahlkreise. Wie im alten Cockpit entfallen am oberen und unteren Ende jeweils 10 % des Gewichts. Δ Land vergleicht mit dem Landesergebnis. Beide Abstände sind in Prozentpunkten. Die Summenkarten verwenden sämtliche Stimmen der gefilterten Auswahl.</p>
+<p class="localOnly">Kategorien und Haustür-Score sind keine Wahlergebnisse. Für 7, 8 und 9 zusammen gelten die archivierten Werte, sonst die Schwellen des alten Cockpits relativ zur Auswahl und zum Land. Der Kandidatenfaktor ist der GRÜNEN-Erststimmenanteil geteilt durch den Zweitstimmenanteil.</p>
+<p class="localOnly">Einzelstandorte erlauben keine Aussage zur gesamten Wahlbeteiligung, da Briefstimmen oft separat ausgezählt werden. 2011 bis 2021 gab es eine Stimme, 2026 zeigt der Gemeindevergleich die Zweitstimme. Gemeindeprofile: Destatis, Gemeindeverzeichnis und Alterskohorten; BBSR, Laufende Raumbeobachtung (Datenlizenz Deutschland – Namensnennung 2.0).</p>
+<div class="localOnly">
+<h3>Eine Tour pro Wahlbezirk</h3>
+<p>Die Bezirke stammen aus der Bundestagswahl 2025. Start und Ziel sind das damalige Wahllokal. Prüfe den Treffpunkt vor dem Einsatz. Alle Bereiche derselben Straße im Bezirk zählen als eine Aufgabe. Setze das Häkchen erst, wenn die Straße für diesen Bezirk erledigt ist.</p>
+<h3>Orientierung, keine Navigation</h3>
+<p>Die Tour führt im lokalen OSM-Fußwegenetz zum jeweils nächsten erreichbaren Straßenpunkt und zurück. Die Kilometer gelten für diese Verbindungen, nicht für das vollständige Ablaufen jeder Straße. Die Gehzeit basiert auf 4,5 km/h ohne Pausen oder Gespräche. Start und Stopps sind auf nahe Wegknoten gelegt. Wege, Sperrungen und Zugänge vor Ort prüfen.</p>
+<p>Straßen ohne Kartenpunkt oder ohne passenden Netzanschluss stehen am Listenende. Sie zählen zum Fortschritt, nicht zur Strecke. Die WK-Übersicht zählt Urnenwahlbezirke aus dem BTW-2025-Import, nicht Briefwahlbezirke. Nur Bezirke mit hinterlegten Straßen sind als Tour verfügbar.</p>
+</div>
+<h3>Nur auf diesem Gerät</h3>
+<p>Team und Fortschritt werden im lokalen Browserspeicher für diese Adresse abgelegt. Andere Browser sehen sie nicht. Beim Löschen der Websitedaten gehen sie verloren. CSV und Ausdruck enthalten den aktuellen Stand der ganzen Tour. Es gibt keine Anmeldung oder Synchronisierung.</p>
+<p class="localOnly">Karte: © OpenStreetMap-Mitwirkende, ODbL · openstreetmap.org/copyright · lokaler Geofabrik-Auszug vom 22.10.2025. Keine externen Kartenabfragen.</p>
+</dialog>
+</body></html>
