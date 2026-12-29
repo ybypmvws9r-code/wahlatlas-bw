@@ -3,8 +3,16 @@
 #town{display:block;width:100%;margin-top:6px;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:14px;font-weight:550;color:var(--ink);height:41px;padding:0 10px}
 #bars button{grid-template-columns:minmax(76px,1.35fr) 1fr 60px 48px;overflow-wrap:anywhere}
 #bars{max-height:348px;overflow:auto}
-#dots circle{cursor:pointer;stroke:#718489;stroke-width:.35;vector-effect:non-scaling-stroke}
-#dots .pin,#dots circle:hover{stroke:#082937;stroke-width:2.5}
+#dots>*{cursor:pointer;stroke:#718489;stroke-width:.35;vector-effect:non-scaling-stroke}
+#dots rect{stroke:#425960;stroke-width:.65}
+#dots .pin,#dots>*:hover{stroke:#082937;stroke-width:2.5}
+#basis{font-size:13px;font-weight:650;margin-bottom:10px;color:var(--brand)}
+#basis.urn,#urnComparison{padding:9px 12px;border-radius:8px;color:#76460c;background:#fff4db}
+#urnComparison{margin-top:10px}
+#legend .basis-key{display:flex;align-items:center;gap:7px}
+.basis-key:before{content:"";width:10px;height:10px;background:#a0c9bd;border:1px solid #425960;border-radius:50%}
+.basis-key.urn:before{border-radius:1px;transform:rotate(45deg);width:9px;height:9px}
+#legend:has(.basis-key) .hatch{background:#a4b1b8;border-radius:50%;width:11px;height:11px}
 #profile{margin-top:16px;border-top:1px solid var(--border);padding-top:16px}
 #profile p{margin:6px 0}
 #ages{font-size:12px;color:var(--muted)}

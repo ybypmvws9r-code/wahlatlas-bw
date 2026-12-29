@@ -7,10 +7,10 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; connect-src 'none'; style-src 'self' file: 'unsafe-inline'; object-src 'none'; base-uri 'none'">
 <title>Wahlatlas · Deutschland</title>
 <link rel="stylesheet" href="atlas.css?v=d29a1e732c3646e8">
-<link rel="stylesheet" href="deutschland.css?v=1489a4bcaa3b4f4f">
-<script defer src="de-daten.js?v=3f37315d1cccff4d"></script>
-<script defer src="deutschland.js?v=600b32dee93a0d2c"></script>
-<script defer src="atlas.js?v=ebcf6912a2b37e25"></script>
+<link rel="stylesheet" href="deutschland.css?v=ebac3d39d3a31acc">
+<script defer src="de-daten.js?v=5b92698345c2d40d"></script>
+<script defer src="deutschland.js?v=973e519579e020db"></script>
+<script defer src="atlas.js?v=801662abbbc69c03"></script>
 </head>
 <body>
 <header><div class="wrap line">
@@ -47,8 +47,10 @@
 <div class="line"><small id="level"></small><button class="subtle" id="back">Landesansicht</button></div>
 <h2 id="place"></h2>
 <div id="vote" class="tabs"><button data-type="zweit">Zweitstimme</button><button data-type="erst">Erststimme</button></div>
+<div id="basis" hidden></div>
 <div class="summary" aria-live="polite"><div class="line"><strong id="active"></strong><span id="base"></span></div>
 <div class="line"><b id="score"></b><span id="change"></span></div><p id="count"></p></div>
+<p id="urnComparison" hidden></p>
 <div class="line section"><h3>Parteiergebnisse</h3><span id="diff"></span></div>
 <div id="bars"></div><button id="more" class="subtle"></button>
 <h3 id="history"></h3><div id="trend"></div>
@@ -72,6 +74,8 @@
 <p>Bund, Länder und Wahlkreise: endgültiges Ergebnis der Bundeswahlleiterin,
 <a href="https://www.bundeswahlleiterin.de/bundestagswahlen/2025/ergebnisse/opendata.html">Open Data 2025</a>. Die Vorperiode 2021 ist auf die Wahlkreisgrenzen 2025 umgerechnet. Platz 1 bezeichnet den höchsten Stimmenanteil, nicht die Zuteilung eines Sitzes. Nur die in der Vergleichsdatei getrennt ausgewiesenen Parteien erscheinen einzeln.</p>
 <h3>Gemeinden</h3>
+<p>In der Ansicht „Anteil“ zeigen Kreise das Gesamtergebnis (Urne und Brief). Rauten zeigen nur Urnenwahl, wenn sich die Briefwahl nicht separat zuordnen lässt. Werden auch Urnenstimmen mehrerer Gemeinden gemeinsam ausgezählt, bleibt der Wert offen.</p>
+<p>Veränderung, Differenzen und Zeitverlauf vergleichen nur dieselbe Stimmenart und dieselbe Grundlage. Liegt nur in einem Jahr ein Gesamtergebnis vor, vergleichen wir in beiden Jahren ausschließlich Urnenstimmen. Fehlt eine passende Grundlage, entfällt der Vergleich. Wahlkreis-, Landes- und Bundesergebnisse enthalten immer auch die Briefwahl.</p>
 <p>Die Punkte markieren Gemeindemittelpunkte, keine Grenzen oder Wahllokale. Die Größe richtet sich nach der Bevölkerung. Ergebnisse aus Wahlbezirken nach amtlichem Gemeindeschlüssel (AGS), ohne Rückrechnung von Gebietsänderungen. Bei geteilten Städten gilt das Ergebnis für die gesamte Stadt. Gemeinsame Auszählungen werden nicht auf Gemeinden verteilt. Diese Stimmen sind in den übergeordneten Ergebnissen enthalten.</p>
 <p id="completeness"></p>
 <p>Gemeindeverzeichnis, Altersgruppen und Raumgliederungen: Statistische Ämter des Bundes und der Länder, lokale Datenbestände. Die Altersverteilung beschreibt die Bevölkerung, nicht die Wählenden. Nur vollständige Altersgruppen mit passender Gesamtsumme werden ausgewiesen.</p>

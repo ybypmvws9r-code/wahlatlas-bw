@@ -27,12 +27,18 @@ const ballot = y => ui.first && (federal || y === "2026") ? y+"e" : y;
 const currentYear = () => ballot(ui.year);
 const current = () => towns[ui.ags] || areas[ui.wk] || window.DE?.states[ui.land] || {votes:state};
 const part = () => parties[ui.party];
-const share = (area, year, party = ui.party) => {
-  const v = area.votes[year];
+// An individual year's total may include mail even when the comparison cannot.
+function resultVotes(area, key, compare = false) {
+  if (!area.urn) return area.votes[key];
+  if (compare && area.urn[currentYear()] && area.urn[ballot(ui.compare)]) return area.urn[key];
+  return area.votes[key] || area.urn[key];
+}
+const share = (area, year, party = ui.party, compare = false) => {
+  const v = resultVotes(area,year,compare);
   return !v || v[party+1] == null ? null : v[party+1] * 100 / v[0];
 };
 function difference(area, party = ui.party) {
-  const a = share(area, currentYear(), party), b = share(area, ballot(ui.compare), party);
+  const a = share(area, currentYear(), party, true), b = share(area, ballot(ui.compare), party, true);
   return a == null || b == null ? null : a-b;
 }
 const isDelta = () => ui.mode === "delta";
@@ -129,12 +135,12 @@ function render(refit = false) {
 }
 
 function drawResults() {
-  const a = current(), v = a.votes[currentYear()], n = share(a, currentYear()), d = difference(a);
+  const a = current(), v = resultVotes(a,currentYear(),isDelta()), n = share(a,currentYear(),ui.party,isDelta()), d = difference(a);
   $("place").textContent = a.name || (germany ? "Deutschland" : "Baden-Württemberg");
   $("level").textContent = ui.ags ? "Gemeinde · WK " + a.wk.map(code).join(" / ") :
     ui.wk ? "Wahlkreis " + code(ui.wk) : "Landesübersicht";
   $("active").textContent = part()[1] + " · " + ui.year;
-  $("base").textContent = ui.compare + " · " + pct(share(a,ballot(ui.compare)));
+  $("base").textContent = ui.compare + " · " + pct(share(a,ballot(ui.compare),ui.party,true));
   $("score").textContent = n == null ? (v ? "Nicht angetreten" : "Keine sichere Zuordnung") : pct(n);
   $("score").classList.toggle("missing", n == null);
   $("change").className = sign(d);
@@ -142,7 +148,7 @@ function drawResults() {
   $("change").title = "Veränderung in Prozentpunkten";
   $("count").textContent = n == null ? "" : number(v[ui.party+1]) + " von " + number(v[0]) + " gültigen Stimmen";
   $("diff").textContent = "Δ zu " + ui.compare + " · PP";
-  const order = parties.map((p,i) => [i, share(a,currentYear(),i), difference(a,i)])
+  const order = parties.map((p,i) => [i, share(a,currentYear(),i,isDelta()), difference(a,i)])
                        .sort((a,b) => (b[1] ?? -1) - (a[1] ?? -1));
   const max = Math.max(40,order[0][1] || 0);
   for (const [i,value,change] of order) {
@@ -152,18 +158,18 @@ function drawResults() {
     b.children[2].textContent = pct(value);
     b.children[3].className = sign(change);
     b.children[3].textContent = delta(change);
-    b.title = parties[i][1] + " " + ui.compare + " · " + pct(share(a,ballot(ui.compare),i));
+    b.title = parties[i][1] + " " + ui.compare + " · " + pct(share(a,ballot(ui.compare),i,true));
     $("bars").append(b);
   }
   $("history").textContent = part()[1] + " im Zeitverlauf";
-  const values = years.map(y => share(a,ballot(y)));
+  const values = years.map(y => share(a,ballot(y),ui.party,true));
   const peak = Math.max(1,...values);
   years.forEach((y,i) => {
     const b = $("trend").children[i];
     selected(b, ui.year === y);
     b.querySelector("b").textContent = pct(values[i]);
     b.querySelector("i").style.height = 100 * (values[i] || 0) / peak + "%";
-    b.title = values[i] != null ? y : a.votes[ballot(y)] ? "Nicht angetreten" : "Keine sichere Zuordnung";
+    b.title = values[i] != null ? y : resultVotes(a,ballot(y),true) ? "Nicht angetreten" : "Keine sichere Zuordnung";
   });
   const notes = [];
   if (ui.ags && a.wk.length > 1) notes.push("Das Ergebnis umfasst die gesamte Stadt über alle Wahlkreise.");
@@ -219,8 +225,10 @@ function showTip(e,area,title) {
     if (dragged || e.pointerType !== "mouse") return;
     const rect = $("canvas").getBoundingClientRect(), tip = $("tip");
     const change = difference(area);
-    tip.textContent = title + "\n" + part()[1] + " " + ui.year + " · " + pct(share(area,currentYear())) +
-      (change == null ? "" : "   (" + delta(change) + " PP zu " + ui.compare + ")");
+    const basis = area.urn ? "\n" + deBasis(area) : "";
+    const comparison = area.urn && deUrn(area,true) ? " · nur Urne" : "";
+    tip.textContent = title + basis + "\n" + part()[1] + " " + ui.year + " · " + pct(share(area,currentYear(),ui.party,isDelta())) +
+      (change == null ? "" : "\n" + delta(change) + " PP zu " + ui.compare + comparison);
     tip.hidden = false;
     tip.style.left = Math.max(4,Math.min(e.clientX-rect.left+12,rect.width-tip.offsetWidth-5))+"px";
     tip.style.top = Math.max(4,e.clientY-rect.top-tip.offsetHeight-10)+"px";

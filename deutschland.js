@@ -32,9 +32,12 @@ function suggest(query) {
 
 function deSetup() {
   $("coverage").textContent = number(townsAZ.length) + " Gemeinden";
-  $("completeness").textContent = "Vollständige Gemeindeergebnisse: " +
-    ["2021","2025"].map(y => y + " für " + number(townsAZ.filter(id => DE.towns[id].votes[y]).length) +
-      " von " + number(townsAZ.length) + " Gemeinden").join(", ") + ".";
+  $("completeness").textContent = ["2021","2025"].map(y => {
+    const full = townsAZ.filter(id => DE.towns[id].votes[y]).length;
+    const urn = townsAZ.filter(id => !DE.towns[id].votes[y] && DE.towns[id].urn[y]).length;
+    return y + ": " + number(full) + " Gemeinden mit Gesamtergebnis, " + number(urn) +
+      " nur Urne, " + number(townsAZ.length-full-urn) + " ohne separates Ergebnis.";
+  }).join(" ");
   const lands = Object.entries(DE.states).map(([id,a])=>[id,a.name]).sort((a,b)=>a[1].localeCompare(b[1],"de"));
   options("land",[["","Deutschland"],...lands],"");
   function region(land) {
@@ -103,8 +106,24 @@ function deFilters(params) {
   $("tip").hidden=true;
 }
 
+function deUrn(town, compare = isDelta()) {
+  const v=resultVotes(town,currentYear(),compare);
+  return !!v && v===town.urn[currentYear()];
+}
+
+function deBasis(town) {
+  if (!resultVotes(town,currentYear(),isDelta())) return "Kein eigenes Gemeindeergebnis";
+  return deUrn(town) ? "Nur Urnenwahl · ohne Briefwahl" : "Gesamtergebnis · Urne und Brief";
+}
+
 function deDetails() {
   const a = current();
+  const votes = resultVotes(a,currentYear(),isDelta());
+  const compareUrn = ui.ags && deUrn(a,true);
+  const mixed = compareUrn && !deUrn(a);
+  $("basis").hidden = !ui.ags;
+  $("urnComparison").hidden = !mixed;
+  $("base").hidden = $("change").hidden = !!mixed;
   $("back").hidden = !ui.land;
   $("back").textContent = ui.ags && ui.wk ? "Zum Wahlkreis" : ui.wk || ui.ags ? "Zum Bundesland" : "Deutschland";
   if (!ui.wk && !ui.ags) $("level").textContent = ui.land ? "Bundesland" : "Bundesübersicht";
@@ -112,21 +131,36 @@ function deDetails() {
   const notes=[];
   if (ui.dots && !ui.ags) notes.push("Punkte: Gemeindeergebnisse. Die Kennzahlen hier gelten für das gesamte ausgewählte Gebiet.");
   if (ui.ags) {
+    $("basis").textContent=deBasis(a);
+    $("basis").classList.toggle("urn",deUrn(a));
+    if (compareUrn) {
+      $("history").textContent += " · nur Urne";
+      $("diff").textContent = "Δ Urne zu " + ui.compare + " · PP";
+      if (mixed) {
+        const change=difference(a);
+        $("urnComparison").textContent = "Vergleich nur Urnenwahl: " + ui.compare + " · " +
+          pct(share(a,ballot(ui.compare),ui.party,true)) + " → " + ui.year + " · " +
+          pct(share(a,currentYear(),ui.party,true)) + (change==null ? "" : " (" + delta(change) + " PP)") +
+          ". Auch die Differenzen der Parteien beziehen sich nur auf die Urne.";
+      }
+    }
     notes.push("WK " + a.wk.map(code).join(" / ") + (a.wk.length > 1 ? " · Ergebnis der gesamten Stadt." : "."));
     for (const y of years) {
-      if (!a.votes[y]) notes.push(y + (a.pooled.includes(y) ? ": Gemeinsame Auszählung, kein separates Gesamtergebnis." : ": Kein sicher zugeordnetes Gesamtergebnis."));
+      if (!a.votes[y] && a.urn[y]) notes.push(y + ": Briefwahl nicht separat zuordenbar.");
+      else if (!a.votes[y]) notes.push(y + (a.pooled.includes(y) ? ": Gemeinsame Auszählung, kein separates Urnenergebnis." : ": Kein sicher zugeordnetes Gemeindeergebnis."));
+      else if (compareUrn && a.urn[y]) notes.push(y + ": Gesamtergebnis unter „Anteil“, Vergleich nur mit Urnenstimmen.");
     }
   } else notes.push("Beide Wahlen auf dem Wahlkreisstand 2025.");
-  if (a.votes[ballot(ui.compare)] && share(a,ballot(ui.compare)) == null)
+  if (resultVotes(a,ballot(ui.compare),true) && share(a,ballot(ui.compare),ui.party,true) == null)
     notes.push(ui.compare + ": kein gesondertes Ergebnis für " + part()[1] + ".");
   if (part()[1] === "Übrige") notes.push("Sammelgruppe mit wechselnder Zusammensetzung.");
   $("note").textContent = notes.join(" ");
   let n=0;
   for (const b of $("bars").children) {
     const index=+b.id.slice(3);
-    const value=a.votes[currentYear()]?.[index+1];
+    const value=votes?.[index+1];
     b.hidden = value == null || (++n>7 && !expanded && index!==ui.party);
-    if (value != null) b.title = number(value) + " Stimmen · " + b.title;
+    if (value != null) b.title = number(value) + " Stimmen · " + (compareUrn ? "Vergleich nur Urne · " : "") + b.title;
   }
   $("more").hidden=n<=7;
   $("more").textContent=expanded ? "Weniger anzeigen" : "Alle " + n + " Ergebnisse anzeigen";
@@ -156,6 +190,14 @@ function deMap(refit) {
   const items = ui.dots ? visibleTowns.map(id=>towns[id]) : visibleWk.map(id=>areas[id]);
   const values = items.map(mapValue).filter(n=>n!=null);
   const paint=colorRamp(values,items.length);
+  if (ui.dots) {
+    for (const [label,cls] of [["Gesamt",""],["Nur Urne","urn"]]) {
+      const key=document.createElement("span");
+      key.className="basis-key "+cls;
+      key.textContent=label;
+      $("legend").append(key);
+    }
+  }
   $("maptitle").textContent = part()[1] + " · " + ui.year + (isDelta() ? " gegenüber " + ui.compare : "");
   $("subtitle").textContent = (ui.dots ? number(values.length)+" von "+number(items.length)+" Gemeinden mit Wert" :
     visibleWk.length+" Wahlkreise") + " · " + (ui.first ? "Erststimmen" : "Zweitstimmen") + (isDelta() ? " in PP" : " in %");
@@ -183,7 +225,10 @@ function deMap(refit) {
     const ids = [...visibleTowns].sort((a,b)=>towns[a].population-towns[b].population);
     for (const id of ids) {
       const a = towns[id], val = mapValue(a);
-      const dot=svg("circle",{cx:a.point[0],cy:a.point[1],"data-id":id,
+      const urn=val!=null && deUrn(a);
+      const [x,y]=a.point;
+      const location=urn ? {transform:"translate("+x+" "+y+") rotate(45)"} : {cx:x,cy:y};
+      const dot=svg(urn ? "rect" : "circle",{...location,"data-id":id,
         fill:val==null ? "#a4b1b8" : paint(val),class:id===ui.ags ? "pin" : ""},fragment);
       dot.dataset.radius = Math.min(7,1.65+Math.sqrt(a.population)/110);
     }
@@ -198,7 +243,14 @@ function deView() {
   const scale=Math.pow(zoom,.68);
   if (ui.dots && pointScale!==scale) {
     for (const dot of $("dots").children) {
-      dot.setAttribute("r",dot.dataset.id===ui.ags ? 10/zoom : Math.min(10/zoom,+dot.dataset.radius/scale));
+      const radius=dot.dataset.id===ui.ags ? 10/zoom : Math.min(10/zoom,+dot.dataset.radius/scale);
+      if (dot.localName==="rect") {
+        const side=radius*1.72;
+        dot.setAttribute("x",-side/2);
+        dot.setAttribute("y",-side/2);
+        dot.setAttribute("width",side);
+        dot.setAttribute("height",side);
+      } else dot.setAttribute("r",radius);
     }
     pointScale=scale;
   }
