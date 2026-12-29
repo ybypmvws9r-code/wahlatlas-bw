@@ -1,9 +1,9 @@
 {
   "id": "./",
-  "name": "Wählerpotenziale · Demo",
+  "name": "Wählerpotenziale · Deutschland",
   "short_name": "Wählerpotenziale",
   "lang": "de",
-  "description": "Wahlanalysen und Touren mit fiktiven Daten auf diesem Gerät",
+  "description": "Bundestagswahl 2025 im Vergleich mit 2021 nach Wahlkreisen und Gemeinden",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -15,7 +15,7 @@
     {"src":"./demo-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
   ],
   "shortcuts": [
-    {"name":"Cockpit","url":"./#cockpit=7,8,9"},
-    {"name":"Umfragen","url":"./#diagramm=polls"}
+    {"name":"Cockpit","url":"./#ebene=wahlkreise"},
+    {"name":"Gemeinden","url":"./#ebene=gemeinden"}
   ]
 }

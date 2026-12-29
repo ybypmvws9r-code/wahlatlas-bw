@@ -60,9 +60,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const items=[
     ["Cockpit","M3 19a10 10 0 1 1 18 0H3Z M12 15l5-6 M5 13h2 M12 5v2"],
     ["Tabelle","M3 4h18v16H3z M3 9h18 M3 14h18 M10 9v11"],
-    ["Trends","M3 3v18h18 M6 15l5-6 4 3 6-8"],
-    ["Wahlkreis","M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15"],
-    ["Tour","M8 6h9a4 4 0 0 1 0 8H7a2 2 0 1 0 0 4h9 M8 6a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0 M21 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0"]
+    ["Vergleich","M3 3v18h18 M6 15l5-6 4 3 6-8"],
   ];
   [...tabs.children].forEach((tab,i)=>{
     const [label,path]=items[i], title=tab.textContent;
@@ -72,7 +70,7 @@ document.addEventListener("DOMContentLoaded", () => {
     tab.addEventListener("click",()=>{if (phone.matches) window.scrollTo(0,0);});
   });
 
-  for (const [view,name] of [["planView","Tour & Team"],["wkView","Wahlkreis & Filter"],["reportView","Wahlkreise & Filter"]]) {
+  for (const [view,name] of [["reportView","Wahlkreise & Filter"]]) {
     const filters=$(view).querySelector(".filters");
     const toggle=text("button",name);
     filters.id=view+"Filters";
@@ -83,29 +81,4 @@ document.addEventListener("DOMContentLoaded", () => {
     toggle.onclick=()=>toggle.setAttribute("aria-expanded",toggle.getAttribute("aria-expanded")!=="true");
     filters.before(toggle);
   }
-  const jump=text("button","Straßenliste");
-  jump.id="toList";
-  jump.className="jump";
-  $("planViewFilters").before(jump);
-  const back=text("button","Zur Tourenkarte ↑");
-  back.className="jump";
-  back.id="toMap";
-  $("list").after(back);
-  function go(target) {
-    target.tabIndex=-1;
-    target.focus({preventScroll:true});
-    target.scrollIntoView({block:"start"});
-  }
-  jump.onclick=()=>go($("list").closest("aside"));
-  back.onclick=()=>go($("chart").closest(".map"));
-  $("list").addEventListener("click",event=>{
-    if (phone.matches && event.target.closest("button")) back.click();
-  });
-  jump.setAttribute("aria-controls","list");
-  const update=()=>{
-    jump.textContent="Liste · "+($("percent").textContent || "–");
-    jump.setAttribute("aria-label","Liste · "+$("progress").textContent);
-  };
-  new MutationObserver(update).observe($("percent"),{childList:true});
-  update();
 });

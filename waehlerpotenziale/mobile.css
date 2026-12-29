@@ -24,7 +24,7 @@
   #saved{font-size:11px;padding:6px 8px;align-self:center}
   #info{font-size:14px;margin-left:auto;min-height:44px}
   .intro nav.tabs{
-    position:fixed;inset:auto 0 0;z-index:20;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+    position:fixed;inset:auto 0 0;z-index:20;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
     background:white;border-top:1px solid var(--border);border-radius:0;box-shadow:0 -4px 14px #122a380b;
     padding:6px max(5px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left))
   }
@@ -62,3 +62,22 @@
 }
 #appHelp form button{min-width:44px;min-height:44px}
 #appHelp h2{min-height:44px}
+.switches{flex-wrap:wrap;margin:0 0 18px}
+#rMap path,#rMap circle{stroke:white;stroke-width:.45;vector-effect:non-scaling-stroke;fill-rule:evenodd}
+#rMap [data-id]{cursor:pointer}
+#rMap [data-id]:hover,#rMap .picked{stroke:#142c39;stroke-width:2}
+#rDetail button,#rDetail a{display:block;width:100%;margin:7px 0;text-align:left;white-space:normal;height:auto;padding:10px;font-size:14px;color:var(--brand)}
+.statLine,.comparison{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)}
+#trend{display:block}
+#trend .comparison{display:grid;grid-template-columns:1fr auto;gap:6px}
+#trend .comparison button{display:block;height:auto;white-space:normal;text-align:left;color:var(--brand);font-weight:bold;font-size:15px}
+.comparison div{grid-column:1/-1;background:linear-gradient(to right,#cddde3 var(--value),#f4f7f8 var(--value));padding:5px;font-size:14px}
+.comparison div+div{background:linear-gradient(to right,#86dfbf var(--value),#f4f7f8 var(--value))}
+#rLegend{gap:9px}
+#rDetail,#rDashboard,#trend{scroll-margin-block:15px 85px}
+@media(max-width:760px){
+  .switches .tabs{width:100%;display:flex}
+  .switches button{flex:1;font-size:13px;padding:4px}
+  #rCoverage{font-size:13px}
+  #rDetail button,#rTable button{min-height:44px}
+}
