@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; connect-src 'none'; style-src 'self' file: 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+<title>Wahlatlas · Baden-Württemberg</title>
+<link rel="stylesheet" href="atlas.css">
+<script defer src="data.js"></script>
+<script defer src="atlas.js"></script>
+</head>
+<body>
+<header><div class="wrap line">
+<svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><path fill="#008464" d="M1 7 11 3v26L1 33z"/><path fill="#77cfa6" d="m13 3 10 5v25l-10-4z"/><path fill="#005745" d="m25 8 10-5v25l-10 5z"/></svg>
+<strong>Wahlatlas</strong><span class="region">Baden-Württemberg</span>
+<button id="info" class="subtle">ⓘ &nbsp; Daten &amp; Methodik</button>
+</div></header>
+<main class="wrap">
+<div class="line intro"><h1>Landtagswahlen</h1><nav id="years" class="tabs" aria-label="Wahljahr"></nav></div>
+<div id="error" role="alert" hidden>Die Wahldaten konnten nicht geladen werden. Bitte lade die Seite erneut.</div>
+<section class="filters" aria-label="Auswahl">
+<label>Partei<select id="party"></select></label>
+<label>Vergleich mit<select id="compare"></select></label>
+<label>Wahlkreis<select id="wk"></select></label>
+<label>Gemeinde<select id="town"></select></label>
+<button id="reset" title="Auswahl zurücksetzen" aria-label="Auswahl zurücksetzen">↺</button>
+</section>
+<div class="grid">
+<section class="card map">
+<div class="line maphead"><div><h2 id="maptitle">Wahlkreise</h2><p id="subtitle"></p></div>
+<div class="tabs" id="mode"><button data-mode="anteil">Anteil</button><button data-mode="delta">Veränderung</button></div></div>
+<div class="canvas" id="canvas">
+<svg id="map" viewBox="0 0 620 710" aria-label="Interaktive Wahlkreiskarte Baden-Württemberg" role="group">
+<defs><pattern id="na" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#e1e6e9"/><path d="M0 6L6 0" stroke="#b6c0c6"/></pattern></defs>
+<g id="regions"></g><g id="labels" aria-hidden="true"></g><g id="places"></g></svg>
+<div class="zoom"><button id="plus" aria-label="Vergrößern">+</button><button id="minus" aria-label="Verkleinern">−</button><button id="fit" aria-label="Ganzes Land anzeigen" title="Landesansicht">⛶</button></div>
+<div id="tip" hidden></div></div>
+<div id="legend"></div>
+</section>
+<aside class="card results">
+<div class="line"><small id="level"></small><button class="subtle" id="back">Landesansicht</button></div>
+<h2 id="place"></h2>
+<div id="vote" class="tabs"><button data-type="zweit">Zweitstimme</button><button data-type="erst">Erststimme</button></div>
+<div class="summary" aria-live="polite"><div class="line"><strong id="active"></strong><span id="base"></span></div>
+<div class="line"><b id="score"></b><span id="change"></span></div><p id="count"></p></div>
+<div class="line section"><h3>Parteiergebnisse</h3><span id="diff"></span></div>
+<div id="bars"></div>
+<h3 id="history"></h3><div id="trend"></div>
+<p class="notice" id="note"></p>
+</aside>
+</div>
+<footer>Inoffizielle Auswertung · Gebietsstand 2026 · <button class="subtle" id="source">Quellen und Datenlücken</button></footer>
+</main>
+<dialog id="method"><form method="dialog"><button aria-label="Schließen">×</button></form>
+<h2>Daten &amp; Methodik</h2>
+<p>Dies ist keine amtliche Veröffentlichung. Eine Prüfung gegen alle endgültigen amtlichen Ergebnisse steht noch aus.</p>
+<h3>Was zeigt die Karte?</h3>
+<p>Jede Fläche steht für einen Wahlkreis in den Grenzen von 2026. Über die Gemeindeauswahl siehst du das gesamte Gemeindeergebnis, auch bei geteilten Städten. Punkte markieren die Lage, keine Gemeindegrenzen.</p>
+<p>Der Anteil entspricht den Parteistimmen geteilt durch alle gültigen Stimmen. Die Veränderung ist der Anteil im gewählten Jahr abzüglich des Vergleichsanteils in Prozentpunkten (PP). Die Balken zeigen sechs Parteien. Weitere Parteien sind im Nenner enthalten. Die Farbskala passt sich den Wahlkreisergebnissen an.</p>
+<h3>2011 und 2016</h3>
+<p>Gemeindetabelle 14311_0005 des Statistischen Landesamts, jeweils eine Stimme. Die Landessumme ist die Summe der Gemeinden und kann durch gemeinsame Briefwahl abweichen. Wahlkreise mit geteilten Städten bleiben schraffiert. 2011 trat die AfD nicht an.</p>
+<h3>2021</h3>
+<p>Lokale Wahlbezirksdaten aus den kommunalen Ergebnisportalen. Alle 70 Wahlkreissummen wurden zwischen CSV und Datenbank abgeglichen. Der Landeswert ist eine Summe der vorliegenden Bezirke. Gemeinden ohne eindeutig zuordenbaren Briefwahlanteil oder mit unplausibler Beteiligung bleiben im Vergleich offen.</p>
+<h3>2026</h3>
+<p>Landes- und Wahlkreiszeilen aus dem lokalen Ergebnisimport. Gemeinden aus Urnen- und Briefwahlbezirken. 2.039 gültige Zweitstimmen aus fünf überörtlichen Briefwahlbezirken sind nur in Wahlkreis und Land enthalten. Im Zeitverlauf wird die ausgewählte Stimmenart 2026 mit der früheren Einzelstimme verglichen.</p>
+<h3>Kartengrundlage</h3>
+<p>© Statistisches Landesamt Baden-Württemberg, Fellbach 2025<br>Wahlkreiskarte für die Landtagswahl 2026 in Baden-Württemberg<br>Kartengrundlage: LGL (www.lgl-bw.de), Stadt Freiburg, Stadt Karlsruhe, Stadt Mannheim, Landeshauptstadt Stuttgart</p>
+</dialog>
+</body></html>

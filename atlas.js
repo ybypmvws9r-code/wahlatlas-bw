@@ -1,0 +1,299 @@
+"use strict";
+const $ = id => document.getElementById(id);
+if (!window.ATLAS) {
+  $("error").hidden = false;
+  throw Error("data.js fehlt");
+}
+const {areas, towns, state} = window.ATLAS;
+const parties = [
+  ["gruene","GRÜNE","#007556"], ["cdu","CDU","#253746"],
+  ["afd","AfD","#006bb4"], ["spd","SPD","#c52332"],
+  ["fdp","FDP","#996902"], ["linke","Die Linke","#ad2366"]
+];
+const years = ["2011","2016","2021","2026"];
+const townsAZ = Object.keys(towns).sort((a,b) => towns[a].name.localeCompare(towns[b].name, "de"));
+const number = n => n.toLocaleString("de-DE");
+const decimal = n => n.toLocaleString("de-DE", {minimumFractionDigits:1, maximumFractionDigits:1});
+const pct = n => n == null ? "–" : decimal(n) + " %";
+const delta = n => n == null ? "–" : (n >= .05 ? "+" : "") + decimal(Math.abs(n)<.05 ? 0 : n);
+const sign = n => n >= .05 ? "up" : n <= -.05 ? "down" : "";
+const code = id => String(id).padStart(2, "0");
+const wkTitle = id => code(id) + " · " + areas[id].name;
+const selected = (button, on) => button.setAttribute("aria-pressed", String(on));
+const ui = {};
+let zoom = 1, cx = 310, cy = 355;
+const currentYear = () => ui.year === "2026" && ui.first ? "2026e" : ui.year;
+const current = () => towns[ui.ags] || areas[ui.wk] || {votes:state};
+const part = () => parties[ui.party];
+const share = (area, year, party = ui.party) => {
+  const v = area.votes[year];
+  return !v || v[party+1] == null ? null : v[party+1] * 100 / v[0];
+};
+function difference(area, party = ui.party) {
+  const a = share(area, currentYear(), party), b = share(area, ui.compare, party);
+  return a == null || b == null ? null : a-b;
+}
+const isDelta = () => ui.mode === "delta";
+const mapValue = area => isDelta() ? difference(area) : share(area,currentYear());
+const svg = (tag, attrs, parent) => {
+  const el = document.createElementNS("http://www.w3.org/2000/svg",tag);
+  for (const [k,v] of Object.entries(attrs)) el.setAttribute(k,v);
+  parent.append(el);
+  return el;
+};
+
+function restore() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  ui.year = years.includes(params.get("jahr")) ? params.get("jahr") : "2026";
+  ui.first = ui.year === "2026" && params.get("stimme") === "1";
+  ui.compare = params.get("vergleich") || "2021";
+  ui.party = Math.max(0, parties.findIndex(p => p[0] === params.get("partei")));
+  ui.wk = Object.hasOwn(areas, params.get("wk")) ? params.get("wk") : "";
+  ui.ags = Object.hasOwn(towns, params.get("ags")) ? params.get("ags") : "";
+  if (ui.ags && ui.wk && !towns[ui.ags].wk.includes(+ui.wk)) ui.wk = "";
+  ui.mode = params.get("karte") === "delta" ? "delta" : "anteil";
+  render(true);
+}
+
+function showYear(y) {
+  if (ui.year !== y) {
+    ui.year = y;
+    ui.first = false;
+    ui.compare = years[years.indexOf(y)-1] ?? "2016";
+    render();
+  }
+}
+
+function selectPlace(wk, ags = "") {
+  ui.wk = String(wk);
+  ui.ags = ags;
+  $("tip").hidden = true;
+  render(true);
+}
+
+function options(id, values, active) {
+  $(id).replaceChildren(...values.map(([value, name]) => new Option(name, value)));
+  $(id).value = active;
+}
+function render(refit = false) {
+  if (!years.includes(ui.compare) || ui.compare === ui.year) ui.compare = ui.year === "2011" ? "2016" : "2011";
+  const params = new URLSearchParams({jahr:ui.year, vergleich:ui.compare, partei:part()[0]});
+  if (ui.first) params.set("stimme","1");
+  if (ui.wk) params.set("wk",ui.wk);
+  if (ui.ags) params.set("ags",ui.ags);
+  if (isDelta()) params.set("karte","delta");
+  try { history.replaceState(null, "", "#" + params); } catch { /* Local previews may restrict history. */ }
+  document.documentElement.style.setProperty("--party", part()[2]);
+  $("party").value = ui.party;
+  $("wk").value = ui.wk;
+  options("compare", years.filter(y => y !== ui.year).map(y => [y,"LTW " + y]),ui.compare);
+  const ids = townsAZ.filter(id => !ui.wk || towns[id].wk.includes(+ui.wk));
+  options("town", [["", "Alle (" + number(ids.length) + ")"], ...ids.map(id =>
+    [id, towns[id].name + (ui.wk ? "" : " · WK " + towns[id].wk.map(code).join("/"))])],ui.ags);
+  for (const b of $("years").children) selected(b, b.textContent === ui.year);
+  for (const b of $("mode").children) selected(b, b.dataset.mode === ui.mode);
+  for (const b of $("vote").children) selected(b, ui.first === (b.dataset.type === "erst"));
+  $("vote").hidden = ui.year !== "2026";
+  $("back").hidden = !ui.wk && !ui.ags;
+  $("back").textContent = ui.ags && ui.wk ? "Zum Wahlkreis" : "Landesansicht";
+  drawResults();
+  drawMap(refit);
+}
+
+function drawResults() {
+  const a = current(), v = a.votes[currentYear()], n = share(a, currentYear()), d = difference(a);
+  $("place").textContent = a.name || "Baden-Württemberg";
+  $("level").textContent = ui.ags ? "Gemeinde · WK " + a.wk.map(code).join(" / ") :
+    ui.wk ? "Wahlkreis " + code(ui.wk) : "Landesübersicht";
+  $("active").textContent = part()[1] + " · " + ui.year;
+  $("base").textContent = ui.compare + " · " + pct(share(a,ui.compare));
+  $("score").textContent = n == null ? (v ? "Nicht angetreten" : "Keine sichere Zuordnung") : pct(n);
+  $("score").classList.toggle("missing", n == null);
+  $("change").className = sign(d);
+  $("change").textContent = d == null ? "–" : delta(d) + " PP";
+  $("change").title = "Veränderung in Prozentpunkten";
+  $("count").textContent = n == null ? "" : number(v[ui.party+1]) + " von " + number(v[0]) + " gültigen Stimmen";
+  $("diff").textContent = "Δ zu " + ui.compare + " · PP";
+  const order = parties.map((p,i) => [i, share(a,currentYear(),i), difference(a,i)])
+                       .sort((a,b) => (b[1] ?? -1) - (a[1] ?? -1));
+  const max = Math.max(40,order[0][1] || 0);
+  for (const [i,value,change] of order) {
+    const b = $("bar"+i);
+    selected(b, i === ui.party);
+    b.querySelector("i").style.width = (value || 0) * 100 / max + "%";
+    b.children[2].textContent = pct(value);
+    b.children[3].className = sign(change);
+    b.children[3].textContent = delta(change);
+    b.title = parties[i][1] + " " + ui.compare + " · " + pct(share(a,ui.compare,i));
+    $("bars").append(b);
+  }
+  $("history").textContent = part()[1] + " im Zeitverlauf";
+  const values = years.map(y => share(a,y === "2026" && ui.first ? "2026e" : y));
+  const peak = Math.max(1,...values);
+  years.forEach((y,i) => {
+    const b = $("trend").children[i];
+    selected(b, ui.year === y);
+    b.querySelector("b").textContent = pct(values[i]);
+    b.querySelector("i").style.height = 100 * (values[i] || 0) / peak + "%";
+    b.title = y === "2011" && ui.party === 2 ? "Nicht angetreten" : values[i] == null ? "Keine sichere Zuordnung" : y;
+  });
+  const notes = [];
+  if (ui.ags && a.wk.length > 1) notes.push("Das Ergebnis umfasst die gesamte Stadt über alle Wahlkreise.");
+  if (!a.votes["2016"]) notes.push("2011 und 2016 fehlen Teilergebnisse der geteilten Stadt.");
+  if (!a.votes["2021"]) notes.push("Für 2021 ist die örtliche Zuordnung der Briefwahl unsicher.");
+  if (ui.party === 2) notes.push("Die AfD trat 2011 nicht an.");
+  if ((ui.year < "2021" || ui.compare < "2021") && !ui.ags) notes.push("2011 und 2016 sind Summen der zugeordneten Gemeinden.");
+  notes.push("Bis 2021 eine Stimme, 2026 " + (ui.first ? "Erststimmen." : "Zweitstimmen."));
+  $("note").textContent = notes.join(" ");
+}
+
+function colorRamp(values) {
+  const lo = values.length ? Math.min(...values) : 0, hi = values.length ? Math.max(...values) : 0;
+  const bound = Math.max(Math.abs(lo), Math.abs(hi), .1);
+  function paint(n) {
+    if (n == null) return "url(#na)";
+    const t = isDelta() ? Math.abs(n)/bound : .08 + .92*(n-lo)/(hi-lo || 1);
+    const color = isDelta() ? (n < 0 ? "#b94922" : "#006856") : ui.party === 4 ? "#e5aa00" : part()[2];
+    return "color-mix(in srgb," + color + " " + (t*100).toFixed(2) + "%,white)";
+  }
+  const low = isDelta() ? -bound : lo, high = isDelta() ? bound : hi;
+  const format = isDelta() ? x => delta(x)+" PP" : pct;
+  const scale = document.createElement("span");
+  scale.className = "scale";
+  scale.style.background = "linear-gradient(to right,"+paint(low)+","+paint((low+high)/2)+","+paint(high)+")";
+  $("legend").replaceChildren();
+  if (values.length) $("legend").append(format(low),scale,format(high));
+  if (values.length < 70) {
+    const key = document.createElement("span");
+    key.className = "hatch";
+    $("legend").append(key,values.length ? "ohne Wert" : "Keine vergleichbaren Wahlkreiswerte");
+  }
+  return paint;
+}
+
+function listen(el, area, title, action) {
+  el.addEventListener("click", e => { if (!dragged) action(); });
+  el.addEventListener("pointermove", e => {
+    if (dragged || e.pointerType !== "mouse") return;
+    const rect = $("canvas").getBoundingClientRect(), tip = $("tip");
+    const change = difference(area);
+    tip.textContent = title + "\n" + part()[1] + " " + ui.year + " · " + pct(share(area,currentYear())) +
+      (change == null ? "" : "   (" + delta(change) + " PP zu " + ui.compare + ")");
+    tip.hidden = false;
+    tip.style.left = Math.max(4,Math.min(e.clientX-rect.left+12,rect.width-tip.offsetWidth-5))+"px";
+    tip.style.top = Math.max(4,e.clientY-rect.top-tip.offsetHeight-10)+"px";
+  });
+  el.onpointerleave = () => $("tip").hidden = true;
+}
+
+function drawMap(refit) {
+  const values = Object.values(areas).map(mapValue).filter(n => n != null);
+  const paint = colorRamp(values);
+  $("maptitle").textContent = part()[1] + (isDelta() ? " · " + ui.year + " gegenüber " + ui.compare : " · " + ui.year);
+  $("subtitle").textContent = "70 Wahlkreise · " + (ui.year === "2026" ? (ui.first ? "Erststimmen" : "Zweitstimmen") : "Stimmen") +
+    (isDelta() ? " in Prozentpunkten" : " in Prozent");
+  for (const [id,a] of Object.entries(areas)) {
+    const path = $("wk"+id);
+    path.setAttribute("fill",paint(mapValue(a)));
+    path.classList.toggle("selected",id === ui.wk || !!towns[ui.ags]?.wk.includes(+id));
+    if (path.classList.contains("selected")) $("regions").append(path);
+  }
+  if (refit) {
+    cx=310; cy=355; zoom=1;
+    if (ui.wk) {
+      const box=$("wk"+ui.wk).getBBox();
+      cx=box.x+box.width/2; cy=box.y+box.height/2;
+      zoom=Math.min(9,440/box.width,480/box.height);
+    } else if (ui.ags) {
+      [cx,cy]=towns[ui.ags].point;
+      zoom=5;
+    }
+  }
+  view();
+}
+
+function view() {
+  zoom = Math.max(1,Math.min(16,zoom));
+  const w=620/zoom,h=710/zoom;
+  cx=Math.max(w/2,Math.min(620-w/2,cx));
+  cy=Math.max(h/2,Math.min(710-h/2,cy));
+  $("map").setAttribute("viewBox",[cx-w/2,cy-h/2,w,h].join(" "));
+  $("map").classList.toggle("zoomed",zoom>1);
+  $("minus").disabled = zoom<=1;
+  $("plus").disabled = zoom>=16;
+  $("labels").replaceChildren();
+  $("places").replaceChildren();
+  const cities = ["08111000","08212000","08221000","08311000","08421000","08121000","08335043","08416041","08231000"];
+  for (const [id,town] of Object.entries(towns)) {
+    const [x,y]=town.point;
+    const active = ui.ags === id;
+    const near = ui.wk && town.wk.includes(+ui.wk) && zoom>1.3;
+    if (!active && !near && (!cities.includes(id) || zoom>2)) continue;
+    const group = svg("g",{transform:"translate("+x+" "+y+") scale("+1/zoom+")"},active || near ? $("places") : $("labels"));
+    const dot = svg("circle",{r:active ? 9 : near ? 5 : 3.5, class:active ? "pin" : "",fill:"#162f38"},group);
+    if (active || near) listen(dot,town,town.name,()=>selectPlace(ui.wk,id));
+    if (active || (!near && !ui.ags)) {
+      const left = x > cx + w*.23;
+      svg("text",{x:left ? -12 : 12,y:5,"text-anchor":left ? "end" : "start"},group).textContent=town.name;
+    }
+  }
+}
+
+let drag, dragged = false;
+$("map").onpointerdown = e => {
+  dragged=false;
+  if (zoom>1) drag={x:e.clientX,y:e.clientY,cx,cy};
+};
+$("map").onpointermove = e => {
+  if (!drag || !e.buttons) return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if (Math.hypot(dx,dy)<5) return;
+  dragged=true;
+  $("tip").hidden=true;
+  $("map").setPointerCapture(e.pointerId);
+  const scale=$("map").getScreenCTM().a;
+  cx=drag.cx-dx/scale; cy=drag.cy-dy/scale;
+  view();
+};
+$("map").onpointerup = $("map").onpointercancel = () => {drag=null;};
+$("plus").onclick = () => {zoom*=1.6; view();};
+$("minus").onclick = () => {zoom/=1.6; view();};
+$("fit").onclick = () => {zoom=1;view();};
+$("info").onclick = $("source").onclick = () => $("method").showModal();
+$("party").onchange = e => {ui.party=+e.target.value; render();};
+$("compare").onchange = e => {ui.compare=e.target.value; render();};
+$("wk").onchange = e => selectPlace(e.target.value);
+$("town").onchange = e => selectPlace(ui.wk,e.target.value);
+$("back").onclick = () => selectPlace(ui.ags ? ui.wk : "");
+$("reset").onclick = () => {
+  Object.assign(ui,{year:"2026",first:false,compare:"2021",party:0,wk:"",ags:"",mode:"anteil"});
+  render(true);
+};
+for (const b of $("mode").children) b.onclick=()=>{ui.mode=b.dataset.mode;render();};
+for (const b of $("vote").children) b.onclick=()=>{ui.first=b.dataset.type==="erst";render();};
+for (const y of years) {
+  const b=document.createElement("button");
+  b.textContent=y;
+  b.onclick=()=>showYear(y);
+  $("years").append(b);
+  const t=document.createElement("button");
+  t.innerHTML="<b></b><i></i><span>"+y+"</span>";
+  t.onclick=()=>showYear(y);
+  $("trend").append(t);
+}
+parties.forEach((p,i)=>{
+  const b=document.createElement("button");
+  b.innerHTML="<span>"+p[1]+"</span><span class='track'><i></i></span><b></b><span></span>";
+  b.id="bar"+i;
+  b.querySelector("i").style.background=i===4?"#f1bd16":p[2];
+  b.onclick=()=>{ui.party=i;render();b.focus({preventScroll:true});};
+  $("bars").append(b);
+});
+for (const [id,a] of Object.entries(areas)) {
+  const path=svg("path",{id:"wk"+id,d:a.path,"fill-rule":"evenodd","aria-label":wkTitle(id)},$("regions"));
+  listen(path,a,wkTitle(id),()=>selectPlace(id));
+}
+options("party", parties.map((p,i)=>[i,p[1]]),0);
+options("wk",[["","Alle 70 Wahlkreise"],...Object.keys(areas).map(id=>[id,wkTitle(id)])],"");
+window.addEventListener("hashchange",restore);
+restore();
